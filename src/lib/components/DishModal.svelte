@@ -245,11 +245,11 @@
 												<span>{dish.servings} порц./уп.</span>
 											</span>
 											<span class="meta-pill meta-pill-brand">
-												<span
-													>Для {getFamilySizeLabel(planner.familySize)}: {planner.getDishPackHint(
+												<span>
+													Для {getFamilySizeLabel(planner.familySize)}: {planner.getDishPackHint(
 														dish
-													)}</span
-												>
+													)}
+												</span>
 											</span>
 										</div>
 									</div>

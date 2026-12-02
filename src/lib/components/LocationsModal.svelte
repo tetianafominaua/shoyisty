@@ -95,8 +95,9 @@
 			<div class="sheet-call-wrapper">
 				<a href="tel:+380506118570" class="call-btn-single-line">
 					<Phone size={16} class="call-icon" />
-					<span class="call-text">Зателефонувати в магазин: <strong>+38 050 611 85 70</strong></span
-					>
+					<span class="call-text">
+						Зателефонувати в магазин: <strong>+38 050 611 85 70</strong>
+					</span>
 				</a>
 			</div>
 		</div>
