@@ -12,6 +12,7 @@ import type {
 import { DISHES } from '#lib/data/dishes';
 import { READY_MADE_SETS } from '#lib/data/sets';
 import { DAYS_LIST, GROCERY_CATEGORIES_UA, getFamilySizeLabel } from '#lib/data/constants';
+import { storage } from '#lib/services/storage';
 
 const STORAGE_KEY_WEEK = 'galya_planner_week_v1';
 const STORAGE_KEY_SET = 'galya_planner_set_v1';
@@ -41,6 +42,27 @@ function normalizeSlotDishes(slot: unknown): string[] {
 		return [slot];
 	}
 	return [];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isBooleanRecord(value: unknown): value is Record<string, boolean> {
+	return isRecord(value) && Object.values(value).every((item) => typeof item === 'boolean');
+}
+
+function isStringArray(value: unknown): value is string[] {
+	return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function isNumberRecord(value: unknown): value is Record<string, number> {
+	return (
+		isRecord(value) &&
+		Object.values(value).every(
+			(item) => typeof item === 'number' && Number.isFinite(item) && item >= 1
+		)
+	);
 }
 
 function pluralUa(n: number, one: string, few: string, many: string): string {
@@ -297,95 +319,65 @@ class PlannerStore {
 	}
 
 	loadFromStorage() {
-		try {
-			const savedWeek = localStorage.getItem(STORAGE_KEY_WEEK);
-			if (savedWeek) {
-				const parsed = JSON.parse(savedWeek);
-				const empty = createEmptyWeek();
-				for (const day of DAYS_LIST) {
-					if (parsed[day.key]) {
-						empty[day.key] = {
-							breakfast: normalizeSlotDishes(parsed[day.key].breakfast),
-							lunch: normalizeSlotDishes(parsed[day.key].lunch),
-							dinner: normalizeSlotDishes(parsed[day.key].dinner),
-							snack: normalizeSlotDishes(parsed[day.key].snack)
-						};
-					}
-				}
-				this.week = empty;
-			} else {
-				this.week = createEmptyWeek();
-			}
-
-			const savedSet = localStorage.getItem(STORAGE_KEY_SET);
-			if (savedSet) {
-				this.activeSetId = savedSet;
-			}
-
-			const savedChecked = localStorage.getItem(STORAGE_KEY_CHECKED);
-			if (savedChecked) {
-				this.checkedItems = JSON.parse(savedChecked);
-			}
-
-			const savedFavorites = localStorage.getItem(STORAGE_KEY_FAVORITES);
-			if (savedFavorites) {
-				const parsed = JSON.parse(savedFavorites);
-				if (Array.isArray(parsed)) {
-					this.favorites = parsed.filter((id) => typeof id === 'string');
+		const savedWeek = storage.getJSON(STORAGE_KEY_WEEK, isRecord);
+		const week = createEmptyWeek();
+		if (savedWeek) {
+			for (const day of DAYS_LIST) {
+				const savedDay = savedWeek[day.key];
+				if (isRecord(savedDay)) {
+					week[day.key] = {
+						breakfast: normalizeSlotDishes(savedDay.breakfast),
+						lunch: normalizeSlotDishes(savedDay.lunch),
+						dinner: normalizeSlotDishes(savedDay.dinner),
+						snack: normalizeSlotDishes(savedDay.snack)
+					};
 				}
 			}
+		}
+		this.week = week;
 
-			const savedLocale = localStorage.getItem(STORAGE_KEY_LOCALE);
-			if (savedLocale === 'uk' || savedLocale === 'en') {
-				this.locale = savedLocale;
-			}
+		this.activeSetId = storage.get(STORAGE_KEY_SET);
 
-			const savedFamily = localStorage.getItem(STORAGE_KEY_FAMILY);
-			if (savedFamily) {
-				const parsed = Number(savedFamily);
-				if (parsed === 1 || parsed === 2 || parsed === 3 || parsed === 4 || parsed === 5) {
-					this.familySize = parsed;
-				}
-			}
+		const savedChecked = storage.getJSON(STORAGE_KEY_CHECKED, isBooleanRecord);
+		if (savedChecked) this.checkedItems = savedChecked;
 
-			const savedOverrides = localStorage.getItem(STORAGE_KEY_OVERRIDES);
-			if (savedOverrides) {
-				const parsed = JSON.parse(savedOverrides);
-				if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-					const clean: Record<string, number> = {};
-					for (const [key, val] of Object.entries(parsed)) {
-						if (typeof val === 'number' && Number.isFinite(val) && val >= 1) {
-							clean[key] = Math.floor(val);
-						}
-					}
-					this.packOverrides = clean;
-				}
-			}
-		} catch (e) {
-			console.error('Failed to load from localStorage', e);
+		const savedFavorites = storage.getJSON(STORAGE_KEY_FAVORITES, isStringArray);
+		if (savedFavorites) this.favorites = savedFavorites;
+
+		const savedLocale = storage.get(STORAGE_KEY_LOCALE);
+		if (savedLocale === 'uk' || savedLocale === 'en') this.locale = savedLocale;
+
+		const savedFamily = Number(storage.get(STORAGE_KEY_FAMILY));
+		if (
+			savedFamily === 1 ||
+			savedFamily === 2 ||
+			savedFamily === 3 ||
+			savedFamily === 4 ||
+			savedFamily === 5
+		) {
+			this.familySize = savedFamily;
+		}
+
+		const savedOverrides = storage.getJSON(STORAGE_KEY_OVERRIDES, isNumberRecord);
+		if (savedOverrides) {
+			this.packOverrides = Object.fromEntries(
+				Object.entries(savedOverrides).map(([key, value]) => [key, Math.floor(value)])
+			);
 		}
 	}
 
 	saveToStorage() {
-		if (typeof window === 'undefined') return;
-		try {
-			localStorage.setItem(STORAGE_KEY_WEEK, JSON.stringify(this.week));
-			if (this.activeSetId) {
-				localStorage.setItem(STORAGE_KEY_SET, this.activeSetId);
-			} else {
-				localStorage.removeItem(STORAGE_KEY_SET);
-			}
-			localStorage.setItem(STORAGE_KEY_CHECKED, JSON.stringify(this.checkedItems));
-			localStorage.setItem(STORAGE_KEY_FAVORITES, JSON.stringify(this.favorites));
-			localStorage.setItem(STORAGE_KEY_LOCALE, this.locale);
-			localStorage.setItem(STORAGE_KEY_FAMILY, String(this.familySize));
-			if (Object.keys(this.packOverrides).length > 0) {
-				localStorage.setItem(STORAGE_KEY_OVERRIDES, JSON.stringify(this.packOverrides));
-			} else {
-				localStorage.removeItem(STORAGE_KEY_OVERRIDES);
-			}
-		} catch (e) {
-			console.error('Failed to save to localStorage', e);
+		storage.setJSON(STORAGE_KEY_WEEK, this.week);
+		if (this.activeSetId) storage.set(STORAGE_KEY_SET, this.activeSetId);
+		else storage.remove(STORAGE_KEY_SET);
+		storage.setJSON(STORAGE_KEY_CHECKED, this.checkedItems);
+		storage.setJSON(STORAGE_KEY_FAVORITES, this.favorites);
+		storage.set(STORAGE_KEY_LOCALE, this.locale);
+		storage.set(STORAGE_KEY_FAMILY, String(this.familySize));
+		if (Object.keys(this.packOverrides).length > 0) {
+			storage.setJSON(STORAGE_KEY_OVERRIDES, this.packOverrides);
+		} else {
+			storage.remove(STORAGE_KEY_OVERRIDES);
 		}
 	}
 

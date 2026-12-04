@@ -1,3 +1,16 @@
+import { migrateLegacyKeys, sessionStore } from '#lib/services/storage';
+
+// These legacy names are explicit keys written by the previous planner implementation.
+migrateLegacyKeys({
+	galya_planner_week_v1: 'galya_planner_week_v1',
+	galya_planner_set_v1: 'galya_planner_set_v1',
+	galya_planner_checked_v1: 'galya_planner_checked_v1',
+	galya_planner_family_v1: 'galya_planner_family_v1',
+	galya_planner_pack_overrides_v1: 'galya_planner_pack_overrides_v1',
+	galya_planner_favorites_v1: 'galya_planner_favorites_v1',
+	galya_planner_locale_v1: 'galya_planner_locale_v1'
+});
+
 export const handleError = ({
 	error,
 	event,
@@ -18,9 +31,9 @@ export const handleError = ({
 			error.message.includes('Failed to fetch dynamically imported module') ||
 			error.message.includes('Importing a module script failed'))
 	) {
-		const key = 'shoyisty_chunk_reload';
-		if (!sessionStorage.getItem(key)) {
-			sessionStorage.setItem(key, '1');
+		const key = 'chunk_reload';
+		if (!sessionStore.get(key)) {
+			sessionStore.set(key, '1');
 			window.location.reload();
 			return;
 		}

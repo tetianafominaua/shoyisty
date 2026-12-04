@@ -17,7 +17,7 @@
 | **Хостинг**             | GitHub Pages (`https://tetianafominaua.github.io/shoyisty/`)                    | `.github/workflows/deploy.yml`             |
 | **Профіль розгортання** | `@sveltejs/adapter-static` (fallback: `404.html`)                               | `vite.config.ts`                           |
 | **Імпорти модулів**     | Субпатч-імпорти Node/SvelteKit: `#lib/*` (заборонено застаріле `$lib/*`)        | `package.json` (`imports`)                 |
-| **Сховище даних**       | Local-First (`localStorage`), префікс `galya_`                                  | `src/lib/stores/planner.svelte.ts`         |
+| **Сховище даних**       | Local-First; фасад `storage`, production-префікс `shoyisty_`                    | `src/lib/services/storage.ts`              |
 | **Реактивне ядро**      | `PlannerStore` (Svelte 5 class: `$state`, `$derived`)                           | `src/lib/stores/planner.svelte.ts`         |
 | **Error Boundary**      | `<svelte:boundary>` + `ErrorFallback.svelte` + `hooks.client.ts`                | `src/routes/+layout.svelte`                |
 | **Безпека & CSP**       | Content-Security-Policy (sha256 hash mode) + Schema.org JsonLd sanitization     | `vite.config.ts`, `src/lib/security/`      |
@@ -54,19 +54,23 @@
 
 ## 3. Реєстр префіксів сховища (STORAGE-NAMESPACE-v10 § 1)
 
-Сайт використовує суворо ізольовані префіксовані ключі у `localStorage`. Усі операції читання та запису загорнуті в `try-catch` блоки для захисту від блокування cookies або переповнення квоти.
+Сайт використовує `storage`/`sessionStore` з `src/lib/services/storage.ts`; кожен ключ автоматично отримує середовищний префікс. Прямий доступ до Web Storage з коду застосунку заборонений ESLint. Відмова браузера або квота не кидає помилку в застосунок, а невдалий запис повертає `false`.
 
-- **Префікс сховища**: `galya_`
+- **Production-префікс**: `shoyisty_`
+- **Dev-префікс**: `shoyisty-dev_`
+- **Міграція**: старі ключі `galya_planner_*` переносяться разово; мітка `__migrated_v1` лежить під активним префіксом.
 
 ### Реєстр ключів сховища:
 
-| Ключ                              | Призначення                                               | Тип даних                  |
-| :-------------------------------- | :-------------------------------------------------------- | :------------------------- |
-| `galya_planner_week_v1`           | Збережене тижневе меню користувача (Пн–Нд, 3 прийоми їжі) | `Record<DayKey, DayMeals>` |
-| `galya_planner_set_v1`            | ID активного готового набору (якщо завантажено)           | `string`                   |
-| `galya_planner_checked_v1`        | Стан викреслених чекбоксів у списку покупок               | `Record<string, boolean>`  |
-| `galya_planner_family_v1`         | Обраний розмір родини для розрахунку порцій (1..5)        | `1 \| 2 \| 3 \| 4 \| 5`    |
-| `galya_planner_pack_overrides_v1` | Ручні коригування кількості упаковок у кошику             | `Record<string, number>`   |
+| Логічний ключ                     | Фактичний production-ключ                  | Призначення                                        | Тип даних                  |
+| :-------------------------------- | :----------------------------------------- | :------------------------------------------------- | :------------------------- |
+| `galya_planner_week_v1`           | `shoyisty_galya_planner_week_v1`           | Збережене тижневе меню користувача (Пн–Нд)         | `Record<DayKey, DayMeals>` |
+| `galya_planner_set_v1`            | `shoyisty_galya_planner_set_v1`            | ID активного готового набору                       | `string`                   |
+| `galya_planner_checked_v1`        | `shoyisty_galya_planner_checked_v1`        | Стан викреслених чекбоксів у списку покупок        | `Record<string, boolean>`  |
+| `galya_planner_family_v1`         | `shoyisty_galya_planner_family_v1`         | Обраний розмір родини для розрахунку порцій (1..5) | `1 \| 2 \| 3 \| 4 \| 5`    |
+| `galya_planner_pack_overrides_v1` | `shoyisty_galya_planner_pack_overrides_v1` | Ручні коригування кількості упаковок у кошику      | `Record<string, number>`   |
+| `galya_planner_favorites_v1`      | `shoyisty_galya_planner_favorites_v1`      | Обрані страви                                      | `string[]`                 |
+| `galya_planner_locale_v1`         | `shoyisty_galya_planner_locale_v1`         | Мова інтерфейсу                                    | `'uk' \| 'en'`             |
 
 ---
 
@@ -86,7 +90,7 @@
 ## 5. Обробка помилок та Error Boundaries (ERROR-HANDLING-v10)
 
 - **Межа помилок Svelte 5 (`<svelte:boundary>`)**: Усі компоненти сторінки в `src/routes/+layout.svelte` огорнуті в `<svelte:boundary>`. У разі збою рендерингу відображається `ErrorFallback.svelte`.
-- **Захист від застарілих чанків (`hooks.client.ts`)**: При виявленні клієнтських помилок завантаження модулів після нового релізу здійснюється одноразове автоматичне оновлення сторінки (`sessionStorage.getItem('shoyisty_chunk_reload')`).
+- **Захист від застарілих чанків (`hooks.client.ts`)**: При виявленні клієнтських помилок завантаження модулів після нового релізу здійснюється одноразове автоматичне оновлення сторінки; маркер вкладки зберігається через `sessionStore` під активним префіксом.
 - **Сторінка 404 / помилок (`src/routes/+error.svelte`)**: Фірмовий екран зі збереженням тем і навігацією повернення на головну сторінку.
 
 ---
