@@ -871,7 +871,6 @@
 		z-index: 100;
 		background: rgba(0, 0, 0, 0.45);
 		backdrop-filter: blur(4px);
-		-webkit-backdrop-filter: blur(4px);
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;

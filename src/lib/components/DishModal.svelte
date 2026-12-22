@@ -320,7 +320,6 @@
 		z-index: 60;
 		background: rgba(15, 28, 20, 0.6);
 		backdrop-filter: blur(6px);
-		-webkit-backdrop-filter: blur(6px);
 		display: flex;
 		justify-content: center;
 		align-items: flex-end;

@@ -99,7 +99,6 @@
 		z-index: 50;
 		background: rgba(255, 255, 255, 0.94);
 		backdrop-filter: blur(18px);
-		-webkit-backdrop-filter: blur(18px);
 		border-top: 1px solid var(--border-subtle);
 		box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
 		padding-bottom: env(safe-area-inset-bottom, 0px);

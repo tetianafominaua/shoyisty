@@ -51,7 +51,6 @@
 		z-index: 40;
 		background: rgba(255, 255, 255, 0.94);
 		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
 		border-bottom: 1px solid var(--border-subtle);
 		padding: 10px 16px;
 	}
