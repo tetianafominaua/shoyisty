@@ -110,6 +110,8 @@ export interface CartGalyaItem {
 export interface CartGroceryItem {
 	name: string;
 	amountLabel: string;
+	/** Те саме число без одиниць — щоб порівняти, чи стало треба більше. */
+	quantity: number;
 	category: string;
 	dishesNames: string[];
 	scalable: boolean;

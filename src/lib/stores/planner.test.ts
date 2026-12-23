@@ -267,4 +267,48 @@ describe('PlannerStore — business logic & cart calculation', () => {
 		expect(planner.week.monday.breakfast).toEqual(['pelmeni-classic', 'varenyky-cottage-cheese']);
 		expect(planner.getDayDishesCount('monday')).toBe(2);
 	});
+
+	it('готовий набір поверх свого плану можна повернути, а поверх порожнього нема чого', () => {
+		planner.loadSet('family-comfort');
+		expect(planner.toastUndo).toBeNull();
+
+		planner.clearWeek();
+		planner.addDish('friday', 'dinner', 'pelmeni-classic');
+		planner.toggleChecked('galya_щось');
+		const mine = JSON.parse(JSON.stringify(planner.week));
+
+		planner.loadSet('family-comfort');
+		expect(planner.week).not.toEqual(mine);
+		planner.toastUndo?.();
+
+		expect(planner.week).toEqual(mine);
+		expect(planner.activeSetId).toBeNull();
+		expect(planner.checkedItems).toEqual({ galya_щось: true });
+	});
+
+	it('відмітка «куплено» зникає, коли товару стало треба більше, і лишається, коли менше', () => {
+		planner.addDish('monday', 'lunch', 'borscht-ukrainian');
+		const cart = planner.getCartGrouped();
+		const keys = [
+			...cart.galyaItems.map((i) => `galya_${i.product.name}`),
+			...cart.groceryItems.map((i) => `grocery_${i.name}`)
+		];
+		expect(keys.length).toBeGreaterThan(0);
+		const mark = () => keys.forEach((key) => (planner.checkedItems[key] = true));
+
+		mark();
+		planner.loadDayPreset('tuesday', 'classic');
+		for (const item of planner.getCartGrouped().groceryItems.filter((i) => i.scalable)) {
+			expect(planner.checkedItems[`grocery_${item.name}`], item.name).toBeFalsy();
+		}
+
+		planner.setFamilySize(4);
+		mark();
+		planner.setFamilySize(2);
+		for (const key of keys) expect(planner.checkedItems[key], key).toBe(true);
+		planner.setFamilySize(5);
+		for (const item of planner.getCartGrouped().groceryItems.filter((i) => i.scalable)) {
+			expect(planner.checkedItems[`grocery_${item.name}`], item.name).toBeFalsy();
+		}
+	});
 });

@@ -1,11 +1,17 @@
 <script lang="ts">
 	import { planner } from '#lib/stores/planner.svelte';
+	import { t } from '#lib/i18n/translations';
 </script>
 
 {#if planner.toastMessage}
 	<div class="toast-wrapper animate-slide-up" role="status" aria-live="polite">
 		<div class="toast-card">
 			<span class="toast-text">{planner.toastMessage}</span>
+			{#if planner.toastUndo}
+				<button class="toast-undo" onclick={planner.toastUndo} data-testid="toast-undo-btn">
+					{t('toast.undo', planner.locale)}
+				</button>
+			{/if}
 		</div>
 	</div>
 {/if}
@@ -33,5 +39,22 @@
 		font-weight: 700;
 		border: 1px solid rgba(255, 255, 255, 0.15);
 		letter-spacing: 0.01em;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+	}
+
+	.toast-undo {
+		pointer-events: auto;
+		flex-shrink: 0;
+		min-height: 44px;
+		padding: 0 14px;
+		border: 1px solid rgba(255, 255, 255, 0.5);
+		border-radius: var(--radius-full);
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
 	}
 </style>

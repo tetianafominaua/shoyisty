@@ -40,9 +40,12 @@
 	}
 
 	function handleCustomizeSet(set: ReadyMadeSet) {
-		planner.loadSet(set.id);
+		planner.loadSet(
+			set.id,
+			true,
+			`Набір «${set.title}» завантажено! Можете замінити будь-яку страву.`
+		);
 		planner.activeTab = 'week';
-		planner.showToast(`Набір «${set.title}» завантажено! Можете замінити будь-яку страву.`);
 	}
 </script>
 

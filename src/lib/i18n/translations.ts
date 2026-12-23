@@ -87,7 +87,9 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 		'settings.clearWeekTitle': 'Очистити план тижня',
 		'settings.clearWeekBtn': 'Скинути всі страви тижня',
 		'settings.clearWeekConfirm': 'Ви впевнені, що хочете очистити все меню на тиждень?',
-		'settings.versionTitle': 'Галя Балувана — Шпаргалка меню'
+		'settings.versionTitle': 'Галя Балувана — Шпаргалка меню',
+
+		'toast.undo': 'Повернути'
 	},
 	en: {
 		// Navigation tabs
@@ -175,7 +177,9 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 		'settings.clearWeekTitle': 'Reset Weekly Plan',
 		'settings.clearWeekBtn': 'Clear all meals',
 		'settings.clearWeekConfirm': 'Are you sure you want to clear your entire weekly menu?',
-		'settings.versionTitle': 'Galya Baluvana — Meal Planner'
+		'settings.versionTitle': 'Galya Baluvana — Meal Planner',
+
+		'toast.undo': 'Undo'
 	}
 };
 

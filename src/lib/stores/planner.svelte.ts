@@ -274,6 +274,7 @@ function calculatePlanCart(
 		return {
 			name: item.name,
 			amountLabel,
+			quantity: item.scalable ? item.totalQty : item.dishesNames.size,
 			category: item.category,
 			dishesNames: Array.from(item.dishesNames),
 			scalable: item.scalable
@@ -292,6 +293,17 @@ function calculatePlanCart(
 	};
 }
 
+/** Скільки чого треба купити: ключі ті самі, що у відміток кошика. */
+function neededAmounts(cart: ShoppingCartGrouped): Map<string, number> {
+	return new Map([
+		...cart.galyaItems.map((item) => [`galya_${item.product.name}`, item.count] as const),
+		...cart.groceryItems.map((item) => [`grocery_${item.name}`, item.quantity] as const)
+	]);
+}
+
+/** Час, за який можна передумати: коротке повідомлення про заміну людина не встигає й прочитати. */
+const UNDO_MS = 10_000;
+
 class PlannerStore {
 	week = $state<WeekPlan>(createEmptyWeek());
 	familySize = $state<FamilySize>(2);
@@ -309,6 +321,7 @@ class PlannerStore {
 	isDayPresetOpen = $state<boolean>(false);
 	isWeekPresetOpen = $state<boolean>(false);
 	toastMessage = $state<string | null>(null);
+	toastUndo = $state<(() => void) | null>(null);
 
 	private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -399,12 +412,52 @@ class PlannerStore {
 		this.saveToStorage();
 	}
 
-	showToast(message: string) {
+	showToast(message: string, undo: (() => void) | null = null) {
 		this.toastMessage = message;
+		this.toastUndo = undo;
 		if (this.toastTimer) clearTimeout(this.toastTimer);
-		this.toastTimer = setTimeout(() => {
-			this.toastMessage = null;
-		}, 3000);
+		this.toastTimer = setTimeout(
+			() => {
+				this.toastMessage = null;
+				this.toastUndo = null;
+			},
+			undo ? UNDO_MS : 3000
+		);
+	}
+
+	/** Стан плану до заміни — і як до нього повернутися. Порожнього повертати нема чого. */
+	private undoReplacing(hadDishes: boolean): (() => void) | null {
+		if (!hadDishes) return null;
+		const before = $state.snapshot({
+			week: this.week,
+			activeSetId: this.activeSetId,
+			checkedItems: this.checkedItems,
+			packOverrides: this.packOverrides
+		});
+		return () => {
+			this.week = before.week;
+			this.activeSetId = before.activeSetId;
+			this.checkedItems = before.checkedItems;
+			this.packOverrides = before.packOverrides;
+			this.saveToStorage();
+			this.showToast('Попередній план повернуто');
+		};
+	}
+
+	/**
+	 * Єдиний шлях для змін, від яких залежить кошик. Відмітка «куплено» лишається,
+	 * поки товару треба не більше, ніж тоді: інакше людина прийде без нього.
+	 */
+	private changePlan(apply: () => void) {
+		const before = neededAmounts(this.getCartGrouped());
+		apply();
+		const after = neededAmounts(this.getCartGrouped());
+		this.checkedItems = Object.fromEntries(
+			Object.entries(this.checkedItems).filter(
+				([key]) => (after.get(key) ?? Infinity) <= (before.get(key) ?? 0) + 1e-9
+			)
+		);
+		this.saveToStorage();
 	}
 
 	getDish = (id: string | null): Dish | undefined => {
@@ -414,10 +467,11 @@ class PlannerStore {
 
 	setFamilySize(size: FamilySize) {
 		if (this.familySize === size) return;
-		this.familySize = size;
-		// Clear stale manual overrides so recommendations refresh cleanly for the new family size
-		this.packOverrides = {};
-		this.saveToStorage();
+		this.changePlan(() => {
+			this.familySize = size;
+			// Clear stale manual overrides so recommendations refresh cleanly for the new family size
+			this.packOverrides = {};
+		});
 	}
 
 	setPackCount(productName: string, nextCount: number, recommendedCount: number) {
@@ -428,13 +482,15 @@ class PlannerStore {
 		} else {
 			nextOverrides[productName] = clamped;
 		}
-		this.packOverrides = nextOverrides;
-		this.saveToStorage();
+		this.changePlan(() => {
+			this.packOverrides = nextOverrides;
+		});
 	}
 
 	resetPackOverrides() {
-		this.packOverrides = {};
-		this.saveToStorage();
+		this.changePlan(() => {
+			this.packOverrides = {};
+		});
 		this.showToast('Відновлено рекомендовану кількість упаковок');
 	}
 
@@ -477,9 +533,10 @@ class PlannerStore {
 
 	addDish(day: DayKey, meal: MealKey, dishId: string) {
 		const nextDish = this.getDish(dishId);
-		this.clearOverridesForProducts([nextDish]);
-		this.week[day][meal] = [...this.week[day][meal], dishId];
-		this.saveToStorage();
+		this.changePlan(() => {
+			this.clearOverridesForProducts([nextDish]);
+			this.week[day][meal] = [...this.week[day][meal], dishId];
+		});
 		if (nextDish) {
 			this.showToast(`Додано: «${nextDish.name}»`);
 		}
@@ -489,9 +546,10 @@ class PlannerStore {
 		const current = this.week[day][meal];
 		if (index < 0 || index >= current.length) return;
 		const removedDish = this.getDish(current[index]);
-		this.clearOverridesForProducts([removedDish]);
-		this.week[day][meal] = current.filter((_, idx) => idx !== index);
-		this.saveToStorage();
+		this.changePlan(() => {
+			this.clearOverridesForProducts([removedDish]);
+			this.week[day][meal] = current.filter((_, idx) => idx !== index);
+		});
 		if (removedDish) {
 			this.showToast(`Прибрано: «${removedDish.name}»`);
 		}
@@ -502,11 +560,12 @@ class PlannerStore {
 		if (index < 0 || index >= current.length) return;
 		const oldDish = this.getDish(current[index]);
 		const newDish = this.getDish(newDishId);
-		this.clearOverridesForProducts([oldDish, newDish]);
 		const updated = [...current];
 		updated[index] = newDishId;
-		this.week[day][meal] = updated;
-		this.saveToStorage();
+		this.changePlan(() => {
+			this.clearOverridesForProducts([oldDish, newDish]);
+			this.week[day][meal] = updated;
+		});
 		if (newDish) {
 			this.showToast(`Замінено на: «${newDish.name}»`);
 		}
@@ -515,9 +574,10 @@ class PlannerStore {
 	setDish(day: DayKey, meal: MealKey, dishId: string | null) {
 		if (dishId === null) {
 			const oldDishes = this.week[day][meal].map((id) => this.getDish(id));
-			this.clearOverridesForProducts(oldDishes);
-			this.week[day][meal] = [];
-			this.saveToStorage();
+			this.changePlan(() => {
+				this.clearOverridesForProducts(oldDishes);
+				this.week[day][meal] = [];
+			});
 			return;
 		}
 
@@ -529,7 +589,7 @@ class PlannerStore {
 		}
 	}
 
-	loadSet(setId: string, showNotification = true) {
+	loadSet(setId: string, showNotification = true, message?: string) {
 		const targetSet = READY_MADE_SETS.find((s) => s.id === setId);
 		if (!targetSet) return;
 
@@ -546,6 +606,7 @@ class PlannerStore {
 			}
 		}
 
+		const undo = this.undoReplacing(this.totalDishesCount > 0);
 		this.week = newWeek;
 		this.activeSetId = setId;
 		this.checkedItems = {};
@@ -554,7 +615,9 @@ class PlannerStore {
 
 		if (showNotification) {
 			this.showToast(
-				`Завантажено набір «${targetSet.title}» (${getFamilySizeLabel(this.familySize)})!`
+				message ??
+					`Завантажено набір «${targetSet.title}» (${getFamilySizeLabel(this.familySize)})!`,
+				undo
 			);
 		}
 	}
@@ -582,14 +645,19 @@ class PlannerStore {
 		};
 
 		const chosen = presets[presetId] ?? presets.classic;
-		this.week[day] = {
-			breakfast: [chosen.breakfast],
-			lunch: [chosen.lunch],
-			dinner: [chosen.dinner],
-			snack: [chosen.snack]
-		};
-		this.saveToStorage();
-		this.showToast('Завантажено збалансований набір на день!');
+		const undo = this.undoReplacing(this.getDayDishesCount(day) > 0);
+		const replaced = Object.values(this.week[day]).flat();
+		const added = Object.values(chosen);
+		this.changePlan(() => {
+			this.clearOverridesForProducts([...replaced, ...added].map((id) => this.getDish(id)));
+			this.week[day] = {
+				breakfast: [chosen.breakfast],
+				lunch: [chosen.lunch],
+				dinner: [chosen.dinner],
+				snack: [chosen.snack]
+			};
+		});
+		this.showToast('Завантажено збалансований набір на день!', undo);
 	}
 
 	clearWeek() {
