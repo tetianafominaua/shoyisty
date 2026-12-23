@@ -113,10 +113,11 @@
 		</div>
 
 		<!-- Horizontal Filter Pills -->
-		<div class="filter-pills-row" role="tablist">
+		<div class="filter-pills-row" role="group" aria-label={t('inspire.filter.label', locale)}>
 			<button
 				class="filter-pill"
 				class:active={selectedCategory === 'all'}
+				aria-pressed={selectedCategory === 'all'}
 				onclick={() => (selectedCategory = 'all')}
 			>
 				{t('inspire.filter.all', locale)} ({DISHES.length})
@@ -125,6 +126,7 @@
 			<button
 				class="filter-pill pill-fav"
 				class:active={selectedCategory === 'favorites'}
+				aria-pressed={selectedCategory === 'favorites'}
 				onclick={() => (selectedCategory = 'favorites')}
 			>
 				<Heart
@@ -138,6 +140,7 @@
 			<button
 				class="filter-pill"
 				class:active={selectedCategory === 'breakfast'}
+				aria-pressed={selectedCategory === 'breakfast'}
 				onclick={() => (selectedCategory = 'breakfast')}
 			>
 				{t('inspire.filter.breakfast', locale)}
@@ -146,6 +149,7 @@
 			<button
 				class="filter-pill"
 				class:active={selectedCategory === 'lunch'}
+				aria-pressed={selectedCategory === 'lunch'}
 				onclick={() => (selectedCategory = 'lunch')}
 			>
 				{t('inspire.filter.lunch', locale)}
@@ -154,6 +158,7 @@
 			<button
 				class="filter-pill"
 				class:active={selectedCategory === 'dinner'}
+				aria-pressed={selectedCategory === 'dinner'}
 				onclick={() => (selectedCategory = 'dinner')}
 			>
 				{t('inspire.filter.dinner', locale)}
@@ -162,6 +167,7 @@
 			<button
 				class="filter-pill"
 				class:active={selectedCategory === 'snack'}
+				aria-pressed={selectedCategory === 'snack'}
 				onclick={() => (selectedCategory = 'snack')}
 			>
 				{t('inspire.filter.snack', locale)}
@@ -419,7 +425,7 @@
 		background: #ffffff;
 		border: 1.5px solid var(--border-subtle);
 		border-radius: var(--radius-lg);
-		font-size: 14px;
+		font-size: 16px;
 		outline: none;
 		transition: all var(--transition-fast);
 		color: var(--text-main);

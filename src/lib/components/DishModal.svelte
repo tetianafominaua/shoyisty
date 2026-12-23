@@ -408,7 +408,7 @@
 		padding: 10px 36px 10px 36px;
 		border-radius: var(--radius-md);
 		border: 1.5px solid var(--border-subtle);
-		font-size: 14px;
+		font-size: 16px;
 		background: var(--bg-surface-alt);
 		outline: none;
 		transition: border-color var(--transition-fast);
