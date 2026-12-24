@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parse } from 'svelte/compiler';
 import { render } from 'svelte/server';
 import type { Component } from 'svelte';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BottomNav from '#lib/components/BottomNav.svelte';
 import CartView from '#lib/components/CartView.svelte';
 import DishModal from '#lib/components/DishModal.svelte';
@@ -152,6 +152,22 @@ describe('англійський інтерфейс', () => {
 		expect(screen(SettingsView).filter((line) => !addresses.test(line.trim()))).toEqual([]);
 		planner.isLocationsOpen = true;
 		expect(screen(LocationsModal).filter((line) => !addresses.test(line.trim()))).toEqual([]);
+	});
+
+	it('місяць над тижнем — місяць обраного дня, а не вписаний назавжди', () => {
+		vi.useFakeTimers({ now: new Date(2026, 11, 30, 12) });
+		try {
+			planner.setLocale('uk');
+			planner.selectedDay = 'thursday';
+			expect(render(WeekPlanner).body).toContain('Грудень 2026');
+			planner.selectedDay = 'friday';
+			expect(render(WeekPlanner).body).toContain('Січень 2027');
+			planner.setLocale('en');
+			expect(render(WeekPlanner).body).toContain('January 2027');
+		} finally {
+			vi.useRealTimers();
+			planner.selectedDay = 'monday';
+		}
 	});
 
 	it('у розмітці компонентів немає вписаних українських написів', () => {

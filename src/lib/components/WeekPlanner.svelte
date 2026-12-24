@@ -2,7 +2,7 @@
 	import { planner } from '#lib/stores/planner.svelte';
 	import { DAYS_LIST, MEALS_LIST } from '#lib/data/constants';
 	import { READY_MADE_SETS } from '#lib/data/sets';
-	import { t } from '#lib/i18n/translations';
+	import { monthLabel, t } from '#lib/i18n/translations';
 	import type { DayKey, MealKey, Dish } from '#lib/types';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -44,6 +44,7 @@
 			d.setDate(mondayDate.getDate() + idx);
 			return {
 				...day,
+				date: d,
 				dateNum: d.getDate(),
 				isToday: d.toDateString() === now.toDateString()
 			};
@@ -108,7 +109,7 @@
 			<ChevronLeft size={22} />
 		</button>
 		<div class="month-label-wrap">
-			<span class="month-year-title">{t('week.monthLabel', locale)}</span>
+			<span class="month-year-title">{monthLabel(weekDates[activeDayIndex].date, locale)}</span>
 		</div>
 		<button class="arrow-nav-btn" onclick={nextDay} aria-label={t('week.nextDay', locale)}>
 			<ChevronRight size={22} />

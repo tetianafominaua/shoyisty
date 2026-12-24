@@ -48,7 +48,6 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 
 		// Week tab
 		'week.title': 'Меню на тиждень',
-		'week.monthLabel': 'Листопад 2026',
 		'week.addDish': 'Додати страву',
 		'week.replaceDish': 'Замінити',
 		'week.removeDish': 'Прибрати',
@@ -331,7 +330,6 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 
 		// Week tab
 		'week.title': 'Weekly Meal Plan',
-		'week.monthLabel': 'November 2026',
 		'week.addDish': 'Add dish',
 		'week.replaceDish': 'Replace',
 		'week.removeDish': 'Remove',
@@ -560,6 +558,12 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 		'error.retry': 'Try again'
 	}
 };
+
+/** «Грудень 2026» — місяць у називному відмінку й без «р.». */
+export function monthLabel(date: Date, locale: AppLocale): string {
+	const month = date.toLocaleDateString(locale === 'en' ? 'en-GB' : 'uk-UA', { month: 'long' });
+	return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${date.getFullYear()}`;
+}
 
 type Params = Record<string, string | number>;
 
