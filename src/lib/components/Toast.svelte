@@ -19,9 +19,11 @@
 <style>
 	.toast-wrapper {
 		position: fixed;
-		bottom: 24px;
-		left: 50%;
-		transform: translateX(-50%);
+		/* Над нижньою навігацією: «Повернути» видно 10 секунд, і вкладки мають лишатися доступними */
+		bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+		/* Не через transform: його перезаписує анімація появи, і сповіщення тікає за край екрана */
+		inset-inline: 0;
+		margin-inline: auto;
 		z-index: 100;
 		pointer-events: none;
 		width: 90%;
