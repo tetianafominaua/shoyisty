@@ -2,7 +2,11 @@
 	import { page } from '$app/state';
 </script>
 
-<div class="min-h-screen flex items-center justify-center p-6 bg-[#f8f6f0] text-[#1a2e22]">
+<main
+	id="main-content"
+	tabindex="-1"
+	class="min-h-screen flex items-center justify-center p-6 bg-[#f8f6f0] text-[#1a2e22]"
+>
 	<div
 		class="max-w-md w-full bg-white rounded-3xl p-8 shadow-sm border border-emerald-900/10 text-center"
 	>
@@ -20,4 +24,4 @@
 			Повернутися до меню
 		</a>
 	</div>
-</div>
+</main>

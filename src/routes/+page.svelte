@@ -37,7 +37,7 @@
 <div class="app-viewport">
 	<Header />
 
-	<main class="app-main-content">
+	<main id="main-content" class="app-main-content" tabindex="-1">
 		{#if planner.activeTab === 'inspire'}
 			<InspireView />
 		{:else if planner.activeTab === 'week'}

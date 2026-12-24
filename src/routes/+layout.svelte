@@ -3,6 +3,8 @@
 	import type { Snippet } from 'svelte';
 	import ErrorFallback from '#lib/components/ErrorFallback.svelte';
 	import JsonLd from '#lib/components/JsonLd.svelte';
+	import { t } from '#lib/i18n/translations';
+	import { planner } from '#lib/stores/planner.svelte';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -27,6 +29,8 @@
 </svelte:head>
 
 <JsonLd {schema} />
+
+<a class="skip-link" href="#main-content">{t('nav.skip', planner.locale)}</a>
 
 <svelte:boundary>
 	{@render children()}

@@ -257,3 +257,30 @@ h5 {
 	outline: 2px solid var(--color-brand-primary);
 	outline-offset: 3px;
 }
+
+/* Skip link: visible only while focused from the keyboard */
+.skip-link {
+	position: fixed;
+	top: 8px;
+	left: 8px;
+	z-index: 110;
+	padding: 10px 16px;
+	border-radius: var(--radius-md);
+	background: var(--color-brand-primary);
+	color: var(--text-inverse);
+	font-weight: 700;
+	transform: translateY(-200%);
+}
+
+.skip-link:focus {
+	transform: none;
+}
+
+#main-content {
+	/* Не ховатися під липкою шапкою */
+	scroll-margin-top: 80px;
+}
+
+#main-content:focus {
+	outline: none;
+}
