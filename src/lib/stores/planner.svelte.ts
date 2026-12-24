@@ -44,6 +44,37 @@ function normalizeSlotDishes(slot: unknown): string[] {
 	return [];
 }
 
+function isKnownDish(id: string): boolean {
+	return DISHES.some((dish) => dish.id === id);
+}
+
+/** Тиждень рівно такий, як його розкладає готовий набір. */
+function createSetWeek(set: ReadyMadeSet): WeekPlan {
+	const week = createEmptyWeek();
+	for (const { key } of DAYS_LIST) {
+		const dayPlan = set.plan[key];
+		if (!dayPlan) continue;
+		week[key] = {
+			breakfast: normalizeSlotDishes(dayPlan.breakfast),
+			lunch: normalizeSlotDishes(dayPlan.lunch),
+			dinner: normalizeSlotDishes(dayPlan.dinner),
+			snack: normalizeSlotDishes(dayPlan.snack)
+		};
+	}
+	return week;
+}
+
+function isWeekOfSet(week: WeekPlan, setId: string | null): boolean {
+	const set = READY_MADE_SETS.find((s) => s.id === setId);
+	if (!set) return false;
+	const original = createSetWeek(set);
+	return DAYS_LIST.every(({ key }) =>
+		(['breakfast', 'lunch', 'dinner', 'snack'] as const).every(
+			(meal) => week[key][meal].join() === original[key][meal].join()
+		)
+	);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -334,28 +365,31 @@ class PlannerStore {
 	loadFromStorage() {
 		const savedWeek = storage.getJSON(STORAGE_KEY_WEEK, isRecord);
 		const week = createEmptyWeek();
+		// Страви, якої вже немає в каталозі, не видно ні в плані, ні в кошику — тож і лічити її не можна.
+		const knownDishes = (slot: unknown) => normalizeSlotDishes(slot).filter(isKnownDish);
 		if (savedWeek) {
 			for (const day of DAYS_LIST) {
 				const savedDay = savedWeek[day.key];
 				if (isRecord(savedDay)) {
 					week[day.key] = {
-						breakfast: normalizeSlotDishes(savedDay.breakfast),
-						lunch: normalizeSlotDishes(savedDay.lunch),
-						dinner: normalizeSlotDishes(savedDay.dinner),
-						snack: normalizeSlotDishes(savedDay.snack)
+						breakfast: knownDishes(savedDay.breakfast),
+						lunch: knownDishes(savedDay.lunch),
+						dinner: knownDishes(savedDay.dinner),
+						snack: knownDishes(savedDay.snack)
 					};
 				}
 			}
 		}
 		this.week = week;
 
-		this.activeSetId = storage.get(STORAGE_KEY_SET);
+		const savedSetId = storage.get(STORAGE_KEY_SET);
+		this.activeSetId = isWeekOfSet(week, savedSetId) ? savedSetId : null;
 
 		const savedChecked = storage.getJSON(STORAGE_KEY_CHECKED, isBooleanRecord);
 		if (savedChecked) this.checkedItems = savedChecked;
 
 		const savedFavorites = storage.getJSON(STORAGE_KEY_FAVORITES, isStringArray);
-		if (savedFavorites) this.favorites = savedFavorites;
+		if (savedFavorites) this.favorites = savedFavorites.filter(isKnownDish);
 
 		const savedLocale = storage.get(STORAGE_KEY_LOCALE);
 		if (savedLocale === 'uk' || savedLocale === 'en') this.locale = savedLocale;
@@ -451,6 +485,7 @@ class PlannerStore {
 	private changePlan(apply: () => void) {
 		const before = neededAmounts(this.getCartGrouped());
 		apply();
+		if (this.activeSetId && !isWeekOfSet(this.week, this.activeSetId)) this.activeSetId = null;
 		const after = neededAmounts(this.getCartGrouped());
 		this.checkedItems = Object.fromEntries(
 			Object.entries(this.checkedItems).filter(
@@ -533,13 +568,12 @@ class PlannerStore {
 
 	addDish(day: DayKey, meal: MealKey, dishId: string) {
 		const nextDish = this.getDish(dishId);
+		if (!nextDish) return;
 		this.changePlan(() => {
 			this.clearOverridesForProducts([nextDish]);
 			this.week[day][meal] = [...this.week[day][meal], dishId];
 		});
-		if (nextDish) {
-			this.showToast(`Додано: «${nextDish.name}»`);
-		}
+		this.showToast(`Додано: «${nextDish.name}»`);
 	}
 
 	removeDishAt(day: DayKey, meal: MealKey, index: number) {
@@ -560,15 +594,14 @@ class PlannerStore {
 		if (index < 0 || index >= current.length) return;
 		const oldDish = this.getDish(current[index]);
 		const newDish = this.getDish(newDishId);
+		if (!newDish) return;
 		const updated = [...current];
 		updated[index] = newDishId;
 		this.changePlan(() => {
 			this.clearOverridesForProducts([oldDish, newDish]);
 			this.week[day][meal] = updated;
 		});
-		if (newDish) {
-			this.showToast(`Замінено на: «${newDish.name}»`);
-		}
+		this.showToast(`Замінено на: «${newDish.name}»`);
 	}
 
 	setDish(day: DayKey, meal: MealKey, dishId: string | null) {
@@ -593,21 +626,8 @@ class PlannerStore {
 		const targetSet = READY_MADE_SETS.find((s) => s.id === setId);
 		if (!targetSet) return;
 
-		const newWeek = createEmptyWeek();
-		for (const day of DAYS_LIST) {
-			const dayPlan = targetSet.plan[day.key];
-			if (dayPlan) {
-				newWeek[day.key] = {
-					breakfast: dayPlan.breakfast ? [dayPlan.breakfast] : [],
-					lunch: dayPlan.lunch ? [dayPlan.lunch] : [],
-					dinner: dayPlan.dinner ? [dayPlan.dinner] : [],
-					snack: dayPlan.snack ? [dayPlan.snack] : []
-				};
-			}
-		}
-
 		const undo = this.undoReplacing(this.totalDishesCount > 0);
-		this.week = newWeek;
+		this.week = createSetWeek(targetSet);
 		this.activeSetId = setId;
 		this.checkedItems = {};
 		this.packOverrides = {};
@@ -661,12 +681,13 @@ class PlannerStore {
 	}
 
 	clearWeek() {
+		const undo = this.undoReplacing(this.totalDishesCount > 0);
 		this.week = createEmptyWeek();
 		this.activeSetId = null;
 		this.checkedItems = {};
 		this.packOverrides = {};
 		this.saveToStorage();
-		this.showToast('План на тиждень очищено');
+		this.showToast('План на тиждень очищено', undo);
 	}
 
 	toggleChecked(itemKey: string) {

@@ -248,12 +248,12 @@ describe('PlannerStore — business logic & cart calculation', () => {
 		planner.clearWeek();
 		planner.addDish('monday', 'breakfast', 'syrnyky-vanilla');
 		planner.addDish('monday', 'breakfast', 'mlyntsi-cherry');
-		planner.addDish('monday', 'breakfast', 'varenyky-cottage-cheese');
+		planner.addDish('monday', 'breakfast', 'varenyky-sweet-cottage-cheese');
 
 		expect(planner.week.monday.breakfast).toEqual([
 			'syrnyky-vanilla',
 			'mlyntsi-cherry',
-			'varenyky-cottage-cheese'
+			'varenyky-sweet-cottage-cheese'
 		]);
 		expect(planner.getDayDishesCount('monday')).toBe(3);
 		expect(planner.totalDishesCount).toBe(3);
@@ -264,7 +264,10 @@ describe('PlannerStore — business logic & cart calculation', () => {
 
 		// Видалення страви за індексом
 		planner.removeDishAt('monday', 'breakfast', 0);
-		expect(planner.week.monday.breakfast).toEqual(['pelmeni-classic', 'varenyky-cottage-cheese']);
+		expect(planner.week.monday.breakfast).toEqual([
+			'pelmeni-classic',
+			'varenyky-sweet-cottage-cheese'
+		]);
 		expect(planner.getDayDishesCount('monday')).toBe(2);
 	});
 
@@ -284,6 +287,50 @@ describe('PlannerStore — business logic & cart calculation', () => {
 		expect(planner.week).toEqual(mine);
 		expect(planner.activeSetId).toBeNull();
 		expect(planner.checkedItems).toEqual({ galya_щось: true });
+	});
+
+	it('очищений тиждень можна повернути разом із відмітками та набором', () => {
+		planner.loadSet('family-comfort', false);
+		planner.toggleChecked('galya_щось');
+		const mine = JSON.parse(JSON.stringify(planner.week));
+
+		planner.clearWeek();
+		expect(planner.totalDishesCount).toBe(0);
+		planner.toastUndo?.();
+
+		expect(planner.week).toEqual(mine);
+		expect(planner.activeSetId).toBe('family-comfort');
+		expect(planner.checkedItems).toEqual({ galya_щось: true });
+
+		planner.clearWeek();
+		planner.clearWeek();
+		expect(planner.toastUndo).toBeNull();
+	});
+
+	it('набір перестає бути активним, щойно план змінено, але не через розмір родини', () => {
+		const edits = [
+			() => planner.addDish('monday', 'snack', 'mlyntsi-cherry'),
+			() => planner.removeDishAt('monday', 'breakfast', 0),
+			() => planner.replaceDishAt('monday', 'breakfast', 0, 'pelmeni-classic'),
+			() => planner.setDish('monday', 'breakfast', null),
+			() => planner.loadDayPreset('monday')
+		];
+		for (const edit of edits) {
+			planner.loadSet('family-comfort', false);
+			planner.setFamilySize(planner.familySize === 2 ? 3 : 2);
+			expect(planner.activeSetId).toBe('family-comfort');
+			edit();
+			expect(planner.activeSetId, edit.toString()).toBeNull();
+		}
+	});
+
+	it('невідому страву не можна ні додати, ні поставити на заміну', () => {
+		planner.addDish('monday', 'lunch', 'removed-dish');
+		expect(planner.totalDishesCount).toBe(0);
+
+		planner.addDish('monday', 'lunch', 'borscht-ukrainian');
+		planner.replaceDishAt('monday', 'lunch', 0, 'removed-dish');
+		expect(planner.week.monday.lunch).toEqual(['borscht-ukrainian']);
 	});
 
 	it('відмітка «куплено» зникає, коли товару стало треба більше, і лишається, коли менше', () => {
