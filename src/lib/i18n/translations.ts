@@ -281,7 +281,11 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 		// Errors
 		'error.title': 'Сталася неочікувана помилка',
 		'error.text': 'Не вдалося завантажити інтерфейс',
-		'error.retry': 'Спробувати знову'
+		'error.retry': 'Спробувати знову',
+		'error.notFound': 'Сторінку не знайдено',
+		'error.generic': 'Щось пішло не так',
+		'error.goHomeText': 'Будь ласка, поверніться на головну сторінку планувальника меню.',
+		'error.goHome': 'Повернутися до меню'
 	},
 	en: {
 		// Navigation tabs
@@ -555,7 +559,11 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 		// Errors
 		'error.title': 'Something unexpected went wrong',
 		'error.text': 'Could not load the interface',
-		'error.retry': 'Try again'
+		'error.retry': 'Try again',
+		'error.notFound': 'Page not found',
+		'error.generic': 'Something went wrong',
+		'error.goHomeText': 'Please go back to the main page of the menu planner.',
+		'error.goHome': 'Back to the menu'
 	}
 };
 
