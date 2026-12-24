@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { planner } from '#lib/stores/planner.svelte';
 	import { FAMILY_SIZE_OPTIONS, getFamilySizeLabel } from '#lib/data/constants';
+	import { APP_VERSION } from '#lib/config/version';
 	import { t } from '#lib/i18n/translations';
 	import Users from '@lucide/svelte/icons/users';
 	import Globe from '@lucide/svelte/icons/globe';
@@ -221,7 +222,7 @@
 	<!-- App Footer Info -->
 	<div class="settings-footer-info">
 		<strong>{t('settings.versionTitle', locale)}</strong>
-		<span>{t('settings.versionLine', locale, { version: '1.1.0' })}</span>
+		<span>{t('settings.versionLine', locale, { version: APP_VERSION })}</span>
 	</div>
 </div>
 

@@ -13,6 +13,7 @@ import LocationsModal from '#lib/components/LocationsModal.svelte';
 import SetsView from '#lib/components/SetsView.svelte';
 import SettingsView from '#lib/components/SettingsView.svelte';
 import WeekPlanner from '#lib/components/WeekPlanner.svelte';
+import { APP_VERSION } from '#lib/config/version';
 import { DISHES } from '#lib/data/dishes';
 import { READY_MADE_SETS } from '#lib/data/sets';
 import { planner } from '#lib/stores/planner.svelte';
@@ -168,6 +169,10 @@ describe('англійський інтерфейс', () => {
 			vi.useRealTimers();
 			planner.selectedDay = 'monday';
 		}
+	});
+
+	it('у налаштуваннях — справжня версія застосунку', () => {
+		expect(render(SettingsView).body).toContain(`Version ${APP_VERSION} •`);
 	});
 
 	it('у розмітці компонентів немає вписаних українських написів', () => {
