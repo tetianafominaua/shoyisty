@@ -11,7 +11,8 @@ import type {
 } from '#lib/types';
 import { DISHES } from '#lib/data/dishes';
 import { READY_MADE_SETS } from '#lib/data/sets';
-import { DAYS_LIST, GROCERY_CATEGORIES_UA, getFamilySizeLabel } from '#lib/data/constants';
+import { DAYS_LIST, GROCERY_CATEGORIES, getFamilySizeLabel } from '#lib/data/constants';
+import { t, tn } from '#lib/i18n/translations';
 import { storage } from '#lib/services/storage';
 
 const STORAGE_KEY_WEEK = 'galya_planner_week_v1';
@@ -96,59 +97,38 @@ function isNumberRecord(value: unknown): value is Record<string, number> {
 	);
 }
 
-function pluralUa(n: number, one: string, few: string, many: string): string {
-	const mod100 = n % 100;
-	const mod10 = n % 10;
-	if (mod100 >= 11 && mod100 <= 19) return many;
-	if (mod10 === 1) return one;
-	if (mod10 >= 2 && mod10 <= 4) return few;
-	return many;
-}
+/** Одиниці з каталогу страв → ключі перекладів. */
+const UNIT_KEYS: Record<string, string> = {
+	шт: 'unit.pcs',
+	'уп.': 'unit.pack',
+	'пуч.': 'unit.bunch',
+	'бух.': 'unit.loaf',
+	пачка: 'unit.packet',
+	баночка: 'unit.jar',
+	пляшка: 'unit.bottle',
+	'набір (по 1 шт)': 'unit.each'
+};
 
-function formatScaledAmount(qty: number, unit: string): string {
-	if (unit === 'г') {
+function formatScaledAmount(qty: number, unit: string, locale: AppLocale): string {
+	if (unit === 'г' || unit === 'мл') {
+		const [small, large] = unit === 'г' ? ['unit.g', 'unit.kg'] : ['unit.ml', 'unit.l'];
 		if (qty >= 1000) {
-			const roundedG = Math.round(qty / 50) * 50;
-			const kg = Number((roundedG / 1000).toFixed(2));
-			return `${kg} кг`;
+			const rounded = Math.round(qty / 50) * 50;
+			return t(large, locale, { n: Number((rounded / 1000).toFixed(2)) });
 		}
-		const roundedG = Math.max(10, Math.round(qty / 10) * 10);
-		return `${roundedG} г`;
-	}
-
-	if (unit === 'мл') {
-		if (qty >= 1000) {
-			const roundedMl = Math.round(qty / 50) * 50;
-			const liters = Number((roundedMl / 1000).toFixed(2));
-			return `${liters} л`;
-		}
-		const roundedMl = Math.max(10, Math.round(qty / 10) * 10);
-		return `${roundedMl} мл`;
+		return t(small, locale, { n: Math.max(10, Math.round(qty / 10) * 10) });
 	}
 
 	const count = Math.max(1, Math.ceil(qty - 1e-9));
-	if (unit === 'бух.') {
-		return `${count} ${pluralUa(count, 'буханка', 'буханки', 'буханок')}`;
-	}
-	if (unit === 'пачка') {
-		return `${count} ${pluralUa(count, 'пачка', 'пачки', 'пачок')}`;
-	}
-	if (unit === 'баночка') {
-		return `${count} ${pluralUa(count, 'баночка', 'баночки', 'баночок')}`;
-	}
-	if (unit === 'пляшка') {
-		return `${count} ${pluralUa(count, 'пляшка', 'пляшки', 'пляшок')}`;
-	}
-	if (unit === 'набір (по 1 шт)') {
-		return `по ${count} шт`;
-	}
-	return `${count} ${unit}`;
+	const key = UNIT_KEYS[unit];
+	return key ? tn(key, count, locale) : `${count} ${unit}`;
 }
 
 function calculatePlanCart(
 	plan: WeekPlan | ReadyMadeSet['plan'],
 	familySize: FamilySize,
 	getDish: (id: string | null) => Dish | undefined,
+	locale: AppLocale,
 	overrides: Record<string, number> = {}
 ): ShoppingCartGrouped {
 	const galyaMap = new Map<
@@ -300,7 +280,7 @@ function calculatePlanCart(
 	const groceryItems = Array.from(groceryMap.values()).map((item) => {
 		const amountLabel =
 			item.scalable && item.unit
-				? formatScaledAmount(item.totalQty, item.unit)
+				? formatScaledAmount(item.totalQty, item.unit, locale)
 				: Array.from(item.fallbackAmounts).join(', ');
 		return {
 			name: item.name,
@@ -474,7 +454,7 @@ class PlannerStore {
 			this.checkedItems = before.checkedItems;
 			this.packOverrides = before.packOverrides;
 			this.saveToStorage();
-			this.showToast('Попередній план повернуто');
+			this.showToast(t('toast.restored', this.locale));
 		};
 	}
 
@@ -526,27 +506,27 @@ class PlannerStore {
 		this.changePlan(() => {
 			this.packOverrides = {};
 		});
-		this.showToast('Відновлено рекомендовану кількість упаковок');
+		this.showToast(t('toast.packsReset', this.locale));
 	}
 
 	getDishPackHint(dish: Dish, size: FamilySize = this.familySize): string {
 		const servings = dish.servings > 0 ? dish.servings : 1;
 		if (size === 1 && servings > 1) {
 			if (Number.isInteger(servings)) {
-				return `1 уп. на ${servings} прийоми`;
+				return tn('hint.packForMeals', servings, this.locale);
 			}
-			return 'вистачить 1 уп.';
+			return t('hint.packEnough', this.locale);
 		}
 		if (size < servings) {
-			return 'вистачить 1 уп.';
+			return t('hint.packEnough', this.locale);
 		}
 		const ratio = size / servings;
 		const nearestInt = Math.round(ratio);
 		if (Math.abs(ratio - nearestInt) < 1e-6) {
-			return `${nearestInt} уп. / прийом`;
+			return t('hint.packsPerMeal', this.locale, { n: nearestInt });
 		}
 		const approx = Number(ratio.toFixed(1));
-		return `~${approx} уп. / прийом`;
+		return t('hint.packsPerMeal', this.locale, { n: `~${approx}` });
 	}
 
 	private clearOverridesForProducts(dishes: (Dish | undefined)[]) {
@@ -573,7 +553,7 @@ class PlannerStore {
 			this.clearOverridesForProducts([nextDish]);
 			this.week[day][meal] = [...this.week[day][meal], dishId];
 		});
-		this.showToast(`Додано: «${nextDish.name}»`);
+		this.showToast(t('toast.added', this.locale, { name: nextDish.name }));
 	}
 
 	removeDishAt(day: DayKey, meal: MealKey, index: number) {
@@ -585,7 +565,7 @@ class PlannerStore {
 			this.week[day][meal] = current.filter((_, idx) => idx !== index);
 		});
 		if (removedDish) {
-			this.showToast(`Прибрано: «${removedDish.name}»`);
+			this.showToast(t('toast.removed', this.locale, { name: removedDish.name }));
 		}
 	}
 
@@ -601,7 +581,7 @@ class PlannerStore {
 			this.clearOverridesForProducts([oldDish, newDish]);
 			this.week[day][meal] = updated;
 		});
-		this.showToast(`Замінено на: «${newDish.name}»`);
+		this.showToast(t('toast.replaced', this.locale, { name: newDish.name }));
 	}
 
 	setDish(day: DayKey, meal: MealKey, dishId: string | null) {
@@ -636,7 +616,10 @@ class PlannerStore {
 		if (showNotification) {
 			this.showToast(
 				message ??
-					`Завантажено набір «${targetSet.title}» (${getFamilySizeLabel(this.familySize)})!`,
+					t('toast.setLoaded', this.locale, {
+						name: targetSet.title,
+						family: getFamilySizeLabel(this.familySize, this.locale)
+					}),
 				undo
 			);
 		}
@@ -677,7 +660,7 @@ class PlannerStore {
 				snack: [chosen.snack]
 			};
 		});
-		this.showToast('Завантажено збалансований набір на день!', undo);
+		this.showToast(t('toast.daySetLoaded', this.locale), undo);
 	}
 
 	clearWeek() {
@@ -687,7 +670,7 @@ class PlannerStore {
 		this.checkedItems = {};
 		this.packOverrides = {};
 		this.saveToStorage();
-		this.showToast('План на тиждень очищено', undo);
+		this.showToast(t('toast.weekCleared', this.locale), undo);
 	}
 
 	toggleChecked(itemKey: string) {
@@ -717,41 +700,50 @@ class PlannerStore {
 	}
 
 	getSetSummary(set: ReadyMadeSet, size: FamilySize = this.familySize): ShoppingCartGrouped {
-		return calculatePlanCart(set.plan, size, this.getDish);
+		return calculatePlanCart(set.plan, size, this.getDish, this.locale);
 	}
 
 	// Cart Calculation
 	getCartGrouped(): ShoppingCartGrouped {
-		return calculatePlanCart(this.week, this.familySize, this.getDish, this.packOverrides);
+		return calculatePlanCart(
+			this.week,
+			this.familySize,
+			this.getDish,
+			this.locale,
+			this.packOverrides
+		);
 	}
 
 	generateTelegramText(): string {
 		const cart = this.getCartGrouped();
-		const dateStr = new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long' });
-		const familyLabel = getFamilySizeLabel(cart.familySize);
+		const { locale } = this;
+		const dateStr = new Date().toLocaleDateString(locale === 'en' ? 'en-GB' : 'uk-UA', {
+			day: 'numeric',
+			month: 'long'
+		});
+		const family = getFamilySizeLabel(cart.familySize, locale);
+		const packs = (n: number) => t('unit.pack', locale, { n });
 
-		let text = `*СПИСОК ПОКУПОК НА ТИЖДЕНЬ* (${dateStr})\n`;
-		text += `Планувальник меню «Галя Балувана» • Розрахунок на: ${familyLabel}\n\n`;
+		let text = `*${t('list.title', locale)}* (${dateStr})\n`;
+		text += `${t('list.planner', locale, { family })}\n\n`;
 
-		text += `*1. ПРИДБАТИ В «ГАЛЯ БАЛУВАНА»* (${cart.totalGalyaUnits} уп., ~${cart.totalEstimatedGalyaPrice} ₴):\n`;
+		text += `*${t('list.galyaHeading', locale)}* (${packs(cart.totalGalyaUnits)}, ~${cart.totalEstimatedGalyaPrice} ₴):\n`;
 		if (cart.galyaItems.length === 0) {
-			text += `_(Ще немає обраних напівфабрикатів)_\n`;
+			text += `_(${t('list.galyaEmpty', locale)})_\n`;
 		} else {
 			cart.galyaItems.forEach((item, idx) => {
-				text += `${idx + 1}. [ ] *${item.product.name}* — ${item.count} уп. (${item.product.weightText}) ~ ${item.totalPrice} ₴\n`;
+				text += `${idx + 1}. [ ] *${item.product.name}* — ${packs(item.count)} (${item.product.weightText}) ~ ${item.totalPrice} ₴\n`;
 			});
 		}
 
-		text += `\n*2. ДОКУПИТИ В СУПЕРМАРКЕТІ* (${cart.totalGroceryUnits} поз.):\n`;
+		text += `\n*${t('list.groceryHeading', locale)}* (${cart.totalGroceryUnits} ${t('common.items', locale)}):\n`;
 		if (cart.groceryItems.length === 0) {
-			text += `_(Список супутніх товарів порожній)_\n`;
+			text += `_(${t('list.groceryEmpty', locale)})_\n`;
 		} else {
-			const categories = ['dairy', 'produce', 'bakery', 'grocery', 'sauces', 'other'];
-			for (const cat of categories) {
+			for (const cat of GROCERY_CATEGORIES) {
 				const itemsInCat = cart.groceryItems.filter((i) => i.category === cat);
 				if (itemsInCat.length > 0) {
-					const catInfo = GROCERY_CATEGORIES_UA[cat] || { label: cat };
-					text += `\n*${catInfo.label}*:\n`;
+					text += `\n*${t(`grocery.${cat}`, locale)}*:\n`;
 					itemsInCat.forEach((item) => {
 						text += `  • [ ] ${item.name} (${item.amountLabel})\n`;
 					});
@@ -759,7 +751,7 @@ class PlannerStore {
 			}
 		}
 
-		text += `\n_Смачного та затишного тижня!_`;
+		text += `\n_${t('list.wish', locale)}_`;
 		return text;
 	}
 }

@@ -89,8 +89,199 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 		'settings.clearWeekBtn': 'Скинути всі страви тижня',
 		'settings.clearWeekConfirm': 'Ви впевнені, що хочете очистити все меню на тиждень?',
 		'settings.versionTitle': 'Галя Балувана — Шпаргалка меню',
+		'settings.versionLine': 'Версія {version} • PWA • Ручна ліпка, Одеса & Південне',
+		'settings.langSubtitle': 'Оберіть зручну мову для інтерфейсу',
+		'settings.socialSubtitle': 'Новини, новинки ліпки та смачні акції',
+		'settings.clearWeekSubtitle': 'Очистити всі страви та почати планування з нуля',
 
-		'toast.undo': 'Повернути'
+		// Toasts
+		'toast.undo': 'Повернути',
+		'toast.restored': 'Попередній план повернуто',
+		'toast.packsReset': 'Відновлено рекомендовану кількість упаковок',
+		'toast.added': 'Додано: «{name}»',
+		'toast.removed': 'Прибрано: «{name}»',
+		'toast.replaced': 'Замінено на: «{name}»',
+		'toast.setLoaded': 'Завантажено набір «{name}» ({family})!',
+		'toast.setCustomize': 'Набір «{name}» завантажено! Можете замінити будь-яку страву.',
+		'toast.daySetLoaded': 'Завантажено збалансований набір на день!',
+		'toast.weekCleared': 'План на тиждень очищено',
+		'toast.listCopied': 'Список скопійовано! Вставте у Telegram або Viber',
+		'toast.copyFailed': 'Помилка копіювання. Спробуйте вручну.',
+
+		// Pack hints
+		'hint.packEnough': 'вистачить 1 уп.',
+		'hint.packForMeals.few': '1 уп. на {n} прийоми',
+		'hint.packForMeals.many': '1 уп. на {n} прийомів',
+		'hint.packsPerMeal': '{n} уп. / прийом',
+
+		// Shopping list for messengers
+		'list.title': 'СПИСОК ПОКУПОК НА ТИЖДЕНЬ',
+		'list.planner': 'Планувальник меню «Галя Балувана» • Розрахунок на: {family}',
+		'list.galyaHeading': '1. ПРИДБАТИ В «ГАЛЯ БАЛУВАНА»',
+		'list.groceryHeading': '2. ДОКУПИТИ В СУПЕРМАРКЕТІ',
+		'list.galyaEmpty': 'Ще немає обраних напівфабрикатів',
+		'list.groceryEmpty': 'Список супутніх товарів порожній',
+		'list.wish': 'Смачного та затишного тижня!',
+
+		// Counts and units
+		'count.people.one': '{n} особа',
+		'count.people.few': '{n} особи',
+		'count.people.many': '{n} осіб',
+		'count.dishes.one': '{n} страва',
+		'count.dishes.few': '{n} страви',
+		'count.dishes.many': '{n} страв',
+		'count.meals.one': '{n} прийом',
+		'count.meals.few': '{n} прийоми',
+		'count.meals.many': '{n} прийомів',
+		'unit.g': '{n} г',
+		'unit.kg': '{n} кг',
+		'unit.ml': '{n} мл',
+		'unit.l': '{n} л',
+		'unit.pcs': '{n} шт',
+		'unit.pack': '{n} уп.',
+		'unit.each': 'по {n} шт',
+		'unit.bunch': '{n} пуч.',
+		'unit.loaf.one': '{n} буханка',
+		'unit.loaf.few': '{n} буханки',
+		'unit.loaf.many': '{n} буханок',
+		'unit.packet.one': '{n} пачка',
+		'unit.packet.few': '{n} пачки',
+		'unit.packet.many': '{n} пачок',
+		'unit.jar.one': '{n} баночка',
+		'unit.jar.few': '{n} баночки',
+		'unit.jar.many': '{n} баночок',
+		'unit.bottle.one': '{n} пляшка',
+		'unit.bottle.few': '{n} пляшки',
+		'unit.bottle.many': '{n} пляшок',
+
+		// Grocery categories
+		'grocery.dairy': 'Молочні продукти',
+		'grocery.produce': 'Овочі, фрукти та зелень',
+		'grocery.bakery': 'Хліб та випічка',
+		'grocery.grocery': 'Бакалія та олії',
+		'grocery.sauces': 'Соуси та приправи',
+		'grocery.other': 'Інше',
+
+		// Days
+		'day.monday': 'Понеділок',
+		'day.tuesday': 'Вівторок',
+		'day.wednesday': 'Середа',
+		'day.thursday': 'Четвер',
+		'day.friday': 'Пʼятниця',
+		'day.saturday': 'Субота',
+		'day.sunday': 'Неділя',
+		'dayShort.monday': 'Пн',
+		'dayShort.tuesday': 'Вт',
+		'dayShort.wednesday': 'Ср',
+		'dayShort.thursday': 'Чт',
+		'dayShort.friday': 'Пт',
+		'dayShort.saturday': 'Сб',
+		'dayShort.sunday': 'Нд',
+
+		// Shared interface labels
+		'brand.name': 'Галя Балувана',
+		'brand.tagline': 'Меню на кожен день',
+		'brand.handmade': 'Ручна ліпка',
+		'nav.main': 'Головна навігація',
+		'nav.backToSets': 'Назад до наборів',
+		'nav.familySize': 'Змінити розмір родини в налаштуваннях',
+		'common.kcal': 'ккал',
+		'common.servingsPerPack': 'порц./уп.',
+		'common.close': 'Закрити',
+		'common.closeWindow': 'Закрити вікно',
+		'common.forFamily': 'Для {family}',
+		'common.estimate': 'Орієнтовно',
+		'family.title': 'Кількість членів родини',
+		'family.subtitle': 'Розрахуємо потрібну кількість упаковок та інгредієнтів',
+
+		// Cart
+		'cart.familySubtitle': 'Змінюйте кількість осіб або підкоригуйте упаковки вручну',
+		'cart.dishesInMenu': 'Страв у меню',
+		'cart.copy': 'Скопіювати в Telegram / Viber',
+		'cart.share': 'Поділитися',
+		'cart.shareTitle': 'Список покупок «Галя Балувана»',
+		'cart.clearConfirm': 'Очистити весь план на тиждень та кошик?',
+		'cart.clear': 'Очистити весь тиждень',
+		'cart.resetPacks': 'Скинути',
+		'cart.resetPacksTitle': 'Повернути рекомендовану кількість упаковок',
+		'cart.ourStore': 'Наш магазин',
+		'cart.markBought': 'Позначити купленим {name}',
+		'cart.packsOf': 'Кількість упаковок {name}',
+		'cart.lessPacks': 'Зменшити кількість упаковок',
+		'cart.morePacks': 'Збільшити кількість упаковок',
+		'cart.recommendedPacks': 'Рек.: {n} уп.',
+		'cart.recommended': 'Рекомендовано',
+		'cart.forDishes': 'Для страв: {names}',
+		'cart.for': 'Для: {names}',
+		'cart.storesOnMap': 'Наші 4 магазини на Google Картах',
+		'cart.supermarket': 'Супермаркет',
+		'cart.grocerySubtitle': 'Супутні інгредієнти та бакалія для укомплектування страв',
+		'cart.groceryEmpty':
+			'Обрані страви вже готові або не потребують додаткових покупок у супермаркеті.',
+
+		// Dish picker and catalogue
+		'dish.replaceTitle': 'Замініть страву',
+		'dish.pickTitle': 'Оберіть страву',
+		'dish.search': 'Шукати за назвою, напівфабрикатом...',
+		'dish.clearSearch': 'Очистити пошук',
+		'dish.all': 'Усі страви',
+		'dish.quick': 'До 12 хв',
+		'dish.kids': 'Дітям',
+		'dish.meat': 'М’ясні',
+		'dish.cheese': 'Сирні',
+		'dish.notFound': 'За вашим запитом страв не знайдено',
+		'dish.resetFilters': 'Скинути фільтри',
+		'dish.buyExtra': 'Докупити в супермаркеті:',
+		'dish.buyExtraHint': '(детальний перелік у покупках)',
+		'dish.choose': 'Обрати цю страву',
+		'dish.fromSupermarket': 'З супермаркету:',
+		'dish.side': 'Гарнір / Докупити:',
+		'dish.addFavorite': 'Додати в обране',
+		'dish.removeFavorite': 'Прибрати з обраного',
+		'dish.actions': 'Дії зі стравою',
+
+		// Week details
+		'week.prevDay': 'Попередній день',
+		'week.nextDay': 'Наступний день',
+		'week.addMeal': 'Додати {meal}',
+		'week.addToMeal': 'Додати до {meal}',
+		'week.dayPresetHelp': 'Оберіть готове меню на 4 прийоми їжі для поточного дня:',
+		'week.weekPresetHelp':
+			'Завантажте повне меню на 7 днів (Пн–Нд). Усі 21 страву буде розкладено по днях:',
+		'preset.classic': 'Класичний домашній',
+		'preset.classicTag': 'Хіт',
+		'preset.express': 'Швидкий експрес (15 хв)',
+		'preset.expressTag': 'Швидко',
+		'preset.light': 'Легкий та дитячий',
+		'preset.lightTag': 'Корисно',
+
+		// Ready-made sets
+		'sets.title': 'Оберіть готовий набір',
+		'sets.subtitle': 'Вкажіть склад родини та відкрийте набір для перегляду меню',
+		'sets.open': 'Переглянути набір {name}',
+		'sets.backToList': 'Назад до списку наборів',
+		'sets.familySubtitle': 'Кількість упаковок підбирається сумарно на весь тиждень',
+		'sets.menu': 'Меню',
+		'sets.choose': 'Обрати цей набір',
+		'sets.edit': 'Редагувати по днях',
+		'sets.schedule': 'Меню на 7 днів (Пн–Нд):',
+		'sets.approve': 'Затвердити ({packs}) і в кошик',
+
+		// Stores
+		'stores.title': 'Наші магазини на карті',
+		'stores.odesa': 'м. Одеса',
+		'stores.pivdenne': 'м. Південне',
+		'stores.hours': 'Щодня 09:00 – 20:00',
+		'stores.production': 'Головне виробництво',
+		'stores.shop': 'Магазин',
+		'stores.oven': 'З піччю та грилем',
+		'stores.map': 'Карта',
+		'stores.call': 'Зателефонувати в магазин:',
+
+		// Errors
+		'error.title': 'Сталася неочікувана помилка',
+		'error.text': 'Не вдалося завантажити інтерфейс',
+		'error.retry': 'Спробувати знову'
 	},
 	en: {
 		// Navigation tabs
@@ -180,11 +371,208 @@ export const TRANSLATIONS: Record<AppLocale, Record<string, string>> = {
 		'settings.clearWeekBtn': 'Clear all meals',
 		'settings.clearWeekConfirm': 'Are you sure you want to clear your entire weekly menu?',
 		'settings.versionTitle': 'Galya Baluvana — Meal Planner',
+		'settings.versionLine': 'Version {version} • PWA • Handmade in Odesa & Yuzhne',
+		'settings.langSubtitle': 'Choose the language you prefer',
+		'settings.socialSubtitle': 'News, new dishes and tasty offers',
+		'settings.clearWeekSubtitle': 'Remove all dishes and start planning from scratch',
 
-		'toast.undo': 'Undo'
+		// Toasts
+		'toast.undo': 'Undo',
+		'toast.restored': 'Previous plan restored',
+		'toast.packsReset': 'Recommended number of packs restored',
+		'toast.added': 'Added: «{name}»',
+		'toast.removed': 'Removed: «{name}»',
+		'toast.replaced': 'Replaced with: «{name}»',
+		'toast.setLoaded': 'Set «{name}» loaded ({family})!',
+		'toast.setCustomize': 'Set «{name}» loaded! You can replace any dish.',
+		'toast.daySetLoaded': 'Balanced day set loaded!',
+		'toast.weekCleared': 'Weekly plan cleared',
+		'toast.listCopied': 'List copied! Paste it into Telegram or Viber',
+		'toast.copyFailed': 'Could not copy. Please try manually.',
+
+		// Pack hints
+		'hint.packEnough': '1 pack is enough',
+		'hint.packForMeals.other': '1 pack for {n} meals',
+		'hint.packsPerMeal': '{n} pk. / meal',
+
+		// Shopping list for messengers
+		'list.title': 'WEEKLY SHOPPING LIST',
+		'list.planner': '«Galya Baluvana» meal planner • Calculated for: {family}',
+		'list.galyaHeading': '1. BUY AT «GALYA BALUVANA»',
+		'list.groceryHeading': '2. BUY AT THE SUPERMARKET',
+		'list.galyaEmpty': 'No dishes chosen yet',
+		'list.groceryEmpty': 'Nothing extra to buy',
+		'list.wish': 'Have a tasty and cosy week!',
+
+		// Counts and units
+		'count.people.one': '{n} person',
+		'count.people.other': '{n} people',
+		'count.dishes.one': '{n} dish',
+		'count.dishes.other': '{n} dishes',
+		'count.meals.one': '{n} meal',
+		'count.meals.other': '{n} meals',
+		'unit.g': '{n} g',
+		'unit.kg': '{n} kg',
+		'unit.ml': '{n} ml',
+		'unit.l': '{n} l',
+		'unit.pcs': '{n} pcs',
+		'unit.pack': '{n} pk.',
+		'unit.each': '{n} pcs each',
+		'unit.bunch.one': '{n} bunch',
+		'unit.bunch.other': '{n} bunches',
+		'unit.loaf.one': '{n} loaf',
+		'unit.loaf.other': '{n} loaves',
+		'unit.packet.one': '{n} packet',
+		'unit.packet.other': '{n} packets',
+		'unit.jar.one': '{n} jar',
+		'unit.jar.other': '{n} jars',
+		'unit.bottle.one': '{n} bottle',
+		'unit.bottle.other': '{n} bottles',
+
+		// Grocery categories
+		'grocery.dairy': 'Dairy',
+		'grocery.produce': 'Vegetables, fruit & herbs',
+		'grocery.bakery': 'Bread & bakery',
+		'grocery.grocery': 'Groceries & oils',
+		'grocery.sauces': 'Sauces & seasonings',
+		'grocery.other': 'Other',
+
+		// Days
+		'day.monday': 'Monday',
+		'day.tuesday': 'Tuesday',
+		'day.wednesday': 'Wednesday',
+		'day.thursday': 'Thursday',
+		'day.friday': 'Friday',
+		'day.saturday': 'Saturday',
+		'day.sunday': 'Sunday',
+		'dayShort.monday': 'Mon',
+		'dayShort.tuesday': 'Tue',
+		'dayShort.wednesday': 'Wed',
+		'dayShort.thursday': 'Thu',
+		'dayShort.friday': 'Fri',
+		'dayShort.saturday': 'Sat',
+		'dayShort.sunday': 'Sun',
+
+		// Shared interface labels
+		'brand.name': 'Galya Baluvana',
+		'brand.tagline': 'A menu for every day',
+		'brand.handmade': 'Handmade',
+		'nav.main': 'Main navigation',
+		'nav.backToSets': 'Back to sets',
+		'nav.familySize': 'Change family size in settings',
+		'common.kcal': 'kcal',
+		'common.servingsPerPack': 'serv./pk.',
+		'common.close': 'Close',
+		'common.closeWindow': 'Close window',
+		'common.forFamily': 'For {family}',
+		'common.estimate': 'Estimate',
+		'family.title': 'Family members',
+		'family.subtitle': 'We will work out the packs and ingredients you need',
+
+		// Cart
+		'cart.familySubtitle': 'Change the number of people or adjust packs by hand',
+		'cart.dishesInMenu': 'Dishes in menu',
+		'cart.copy': 'Copy for Telegram / Viber',
+		'cart.share': 'Share',
+		'cart.shareTitle': '«Galya Baluvana» shopping list',
+		'cart.clearConfirm': 'Clear the whole weekly plan and the cart?',
+		'cart.clear': 'Clear the whole week',
+		'cart.resetPacks': 'Reset',
+		'cart.resetPacksTitle': 'Restore the recommended number of packs',
+		'cart.ourStore': 'Our store',
+		'cart.markBought': 'Mark {name} as bought',
+		'cart.packsOf': 'Number of packs: {name}',
+		'cart.lessPacks': 'Fewer packs',
+		'cart.morePacks': 'More packs',
+		'cart.recommendedPacks': 'Rec.: {n} pk.',
+		'cart.recommended': 'Recommended',
+		'cart.forDishes': 'For dishes: {names}',
+		'cart.for': 'For: {names}',
+		'cart.storesOnMap': 'Our 4 stores on Google Maps',
+		'cart.supermarket': 'Supermarket',
+		'cart.grocerySubtitle': 'Extra ingredients and groceries to complete the dishes',
+		'cart.groceryEmpty': 'The chosen dishes need nothing extra from the supermarket.',
+
+		// Dish picker and catalogue
+		'dish.replaceTitle': 'Replace the dish',
+		'dish.pickTitle': 'Choose a dish',
+		'dish.search': 'Search by dish or product name...',
+		'dish.clearSearch': 'Clear search',
+		'dish.all': 'All dishes',
+		'dish.quick': 'Up to 12 min',
+		'dish.kids': 'For kids',
+		'dish.meat': 'Meat',
+		'dish.cheese': 'Cheese',
+		'dish.notFound': 'No dishes match your search',
+		'dish.resetFilters': 'Reset filters',
+		'dish.buyExtra': 'Buy at the supermarket:',
+		'dish.buyExtraHint': '(full list in Shop)',
+		'dish.choose': 'Choose this dish',
+		'dish.fromSupermarket': 'From the supermarket:',
+		'dish.side': 'Side / Buy extra:',
+		'dish.addFavorite': 'Add to favorites',
+		'dish.removeFavorite': 'Remove from favorites',
+		'dish.actions': 'Dish actions',
+
+		// Week details
+		'week.prevDay': 'Previous day',
+		'week.nextDay': 'Next day',
+		'week.addMeal': 'Add {meal}',
+		'week.addToMeal': 'Add to {meal}',
+		'week.dayPresetHelp': 'Choose a ready menu of 4 meals for the current day:',
+		'week.weekPresetHelp':
+			'Load a full 7-day menu (Mon–Sun). All 21 dishes will be spread over the days:',
+		'preset.classic': 'Classic homestyle',
+		'preset.classicTag': 'Hit',
+		'preset.express': 'Quick express (15 min)',
+		'preset.expressTag': 'Quick',
+		'preset.light': 'Light & kid-friendly',
+		'preset.lightTag': 'Healthy',
+
+		// Ready-made sets
+		'sets.title': 'Choose a ready-made set',
+		'sets.subtitle': 'Set your family size and open a set to see its menu',
+		'sets.open': 'View set {name}',
+		'sets.backToList': 'Back to the list of sets',
+		'sets.familySubtitle': 'Packs are calculated for the whole week',
+		'sets.menu': 'Menu',
+		'sets.choose': 'Choose this set',
+		'sets.edit': 'Edit by day',
+		'sets.schedule': 'Menu for 7 days (Mon–Sun):',
+		'sets.approve': 'Confirm ({packs}) and go to cart',
+
+		// Stores
+		'stores.title': 'Our stores on the map',
+		'stores.odesa': 'Odesa',
+		'stores.pivdenne': 'Yuzhne',
+		'stores.hours': 'Daily 09:00 – 20:00',
+		'stores.production': 'Main production',
+		'stores.shop': 'Store',
+		'stores.oven': 'With oven and grill',
+		'stores.map': 'Map',
+		'stores.call': 'Call the store:',
+
+		// Errors
+		'error.title': 'Something unexpected went wrong',
+		'error.text': 'Could not load the interface',
+		'error.retry': 'Try again'
 	}
 };
 
-export function t(key: string, locale: AppLocale = 'uk'): string {
-	return TRANSLATIONS[locale]?.[key] ?? TRANSLATIONS.uk[key] ?? key;
+type Params = Record<string, string | number>;
+
+export function t(key: string, locale: AppLocale = 'uk', params: Params = {}): string {
+	const text = TRANSLATIONS[locale]?.[key] ?? TRANSLATIONS.uk[key] ?? key;
+	return text.replace(/\{(\w+)\}/g, (match, name: string) => String(params[name] ?? match));
+}
+
+const PLURAL_RULES: Record<AppLocale, Intl.PluralRules> = {
+	uk: new Intl.PluralRules('uk'),
+	en: new Intl.PluralRules('en')
+};
+
+/** Текст із числом: форма за правилами мови, а без окремих форм — сам ключ. */
+export function tn(key: string, n: number, locale: AppLocale = 'uk', params: Params = {}): string {
+	const form = `${key}.${PLURAL_RULES[locale].select(n)}`;
+	return t(form in TRANSLATIONS[locale] ? form : key, locale, { n, ...params });
 }

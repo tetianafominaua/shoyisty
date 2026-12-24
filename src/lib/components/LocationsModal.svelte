@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { planner } from '#lib/stores/planner.svelte';
+	import { t } from '#lib/i18n/translations';
 	import MapPin from '@lucide/svelte/icons/map-pin';
 	import Phone from '@lucide/svelte/icons/phone';
 	import X from '@lucide/svelte/icons/x';
@@ -12,29 +13,32 @@
 		mapsUrl: string;
 	}
 
+	const locale = $derived(planner.locale);
+
+	// city і badge — ключі перекладів; адреса лишається такою, як на вивісці й на карті.
 	const LOCATIONS: LocationItem[] = [
 		{
-			city: 'Одеса',
+			city: 'stores.odesa',
 			address: 'вул. Сегедська, 6',
-			badge: 'Головне виробництво',
+			badge: 'stores.production',
 			mapsUrl: 'https://maps.google.com/?q=Галя+Балувана+Одеса+Сегедська+6'
 		},
 		{
-			city: 'Одеса',
+			city: 'stores.odesa',
 			address: 'вул. Корольова, 53',
-			badge: 'Магазин',
+			badge: 'stores.shop',
 			mapsUrl: 'https://maps.google.com/?q=Галя+Балувана+Одеса+Корольова+53'
 		},
 		{
-			city: 'Одеса',
+			city: 'stores.odesa',
 			address: 'вул. Св. Ріхтера, 129а',
-			badge: 'Магазин',
+			badge: 'stores.shop',
 			mapsUrl: 'https://maps.google.com/?q=Галя+Балувана+Одеса+Святослава+Ріхтера+129а'
 		},
 		{
-			city: 'м. Південне',
+			city: 'stores.pivdenne',
 			address: 'вул. Шевченка, 18/6',
-			badge: 'З піччю та грилем',
+			badge: 'stores.oven',
 			mapsUrl: 'https://maps.google.com/?q=Галя+Балувана+Південне+Шевченка+18'
 		}
 	];
@@ -66,9 +70,9 @@
 			<div class="sheet-header">
 				<div class="sheet-title-row">
 					<MapPin size={18} class="header-icon" />
-					<h3 class="sheet-title">Наші магазини на карті</h3>
+					<h3 class="sheet-title">{t('stores.title', locale)}</h3>
 				</div>
-				<button class="sheet-close-btn" onclick={close} aria-label="Закрити">
+				<button class="sheet-close-btn" onclick={close} aria-label={t('common.close', locale)}>
 					<X size={18} />
 				</button>
 			</div>
@@ -78,13 +82,13 @@
 				{#each LOCATIONS as loc (loc.address)}
 					<a href={loc.mapsUrl} target="_blank" rel="noopener noreferrer" class="compact-loc-row">
 						<div class="loc-text-col">
-							<span class="loc-badge">{loc.badge}</span>
+							<span class="loc-badge">{t(loc.badge, locale)}</span>
 							<strong class="loc-address">{loc.address}</strong>
-							<span class="loc-city">{loc.city}</span>
+							<span class="loc-city">{t(loc.city, locale)}</span>
 						</div>
 
 						<span class="loc-route-pill">
-							<span>Карта</span>
+							<span>{t('stores.map', locale)}</span>
 							<ExternalLink size={13} />
 						</span>
 					</a>
@@ -96,7 +100,7 @@
 				<a href="tel:+380506118570" class="call-btn-single-line">
 					<Phone size={16} class="call-icon" />
 					<span class="call-text">
-						Зателефонувати в магазин: <strong>+38 050 611 85 70</strong>
+						{t('stores.call', locale)} <strong>+38 050 611 85 70</strong>
 					</span>
 				</a>
 			</div>

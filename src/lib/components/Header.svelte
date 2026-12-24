@@ -20,14 +20,14 @@
 <header class="app-header">
 	<div class="header-inner">
 		{#if planner.activeTab === 'sets' && planner.selectedSetId}
-			<button class="nav-back-btn" onclick={handleBack} aria-label="Назад до наборів">
+			<button class="nav-back-btn" onclick={handleBack} aria-label={t('nav.backToSets', locale)}>
 				<ArrowLeft size={16} />
 				<span>{t('common.back', locale)}</span>
 			</button>
 		{:else}
 			<div class="brand-block">
-				<h1 class="brand-title">Галя Балувана</h1>
-				<span class="brand-badge">Меню на кожен день</span>
+				<h1 class="brand-title">{t('brand.name', locale)}</h1>
+				<span class="brand-badge">{t('brand.tagline', locale)}</span>
 			</div>
 		{/if}
 
@@ -35,10 +35,10 @@
 			<button
 				class="family-quick-pill"
 				onclick={() => (planner.activeTab = 'settings')}
-				title="Змінити розмір родини в налаштуваннях"
+				title={t('nav.familySize', locale)}
 			>
 				<Users size={14} color="var(--color-brand-primary)" />
-				<span>{getFamilySizeLabel(familySize)}</span>
+				<span>{getFamilySizeLabel(familySize, locale)}</span>
 			</button>
 		</div>
 	</div>

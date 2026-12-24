@@ -2,6 +2,7 @@
 	import { planner } from '#lib/stores/planner.svelte';
 	import { READY_MADE_SETS } from '#lib/data/sets';
 	import { DAYS_LIST, MEALS_LIST, getFamilySizeLabel } from '#lib/data/constants';
+	import { t, tn } from '#lib/i18n/translations';
 	import type { ReadyMadeSet } from '#lib/types';
 	import FamilySizeSelector from '#lib/components/FamilySizeSelector.svelte';
 	import Home from '@lucide/svelte/icons/home';
@@ -26,6 +27,8 @@
 	);
 	const setSummary = $derived(selectedSet ? planner.getSetSummary(selectedSet) : null);
 
+	const locale = $derived(planner.locale);
+
 	function openSetDetails(setId: string) {
 		planner.selectedSetId = setId;
 	}
@@ -40,11 +43,7 @@
 	}
 
 	function handleCustomizeSet(set: ReadyMadeSet) {
-		planner.loadSet(
-			set.id,
-			true,
-			`Набір «${set.title}» завантажено! Можете замінити будь-яку страву.`
-		);
+		planner.loadSet(set.id, true, t('toast.setCustomize', locale, { name: set.title }));
 		planner.activeTab = 'week';
 	}
 </script>
@@ -78,8 +77,8 @@
 		<!-- 1. MINIMALIST LIST OF 4 SETS (ONLY NAMES) -->
 		<div class="sets-list-view animate-fade-in">
 			<div class="sets-intro">
-				<h2 class="view-title">Оберіть готовий набір</h2>
-				<p class="view-sub">Вкажіть склад родини та відкрийте набір для перегляду меню</p>
+				<h2 class="view-title">{t('sets.title', locale)}</h2>
+				<p class="view-sub">{t('sets.subtitle', locale)}</p>
 			</div>
 
 			<div class="selector-spacer">
@@ -91,7 +90,7 @@
 					<button
 						class="minimal-set-card"
 						onclick={() => openSetDetails(set.id)}
-						aria-label="Переглянути набір {set.title}"
+						aria-label={t('sets.open', locale, { name: set.title })}
 					>
 						<div class="set-icon-box" style="color: {set.accentColor}">
 							{@render setIcon(set.id, 22)}
@@ -114,7 +113,7 @@
 			<!-- Back Navigation to Sets List -->
 			<button class="back-to-sets-btn" onclick={backToList}>
 				<ArrowLeft size={16} />
-				<span>Назад до списку наборів</span>
+				<span>{t('sets.backToList', locale)}</span>
 			</button>
 
 			<!-- Set Header Card -->
@@ -136,25 +135,31 @@
 				{/if}
 			</div>
 
-			<FamilySizeSelector subtitle="Кількість упаковок підбирається сумарно на весь тиждень" />
+			<FamilySizeSelector subtitle={t('sets.familySubtitle', locale)} />
 
 			{#if setSummary}
 				<div class="set-summary-bar">
 					<div class="set-summary-item">
-						<span class="summary-kicker">Меню</span>
-						<strong class="summary-val">{selectedSet.totalDishesCount} страв</strong>
-					</div>
-					<div class="summary-divider"></div>
-					<div class="set-summary-item">
-						<span class="summary-kicker">Для {getFamilySizeLabel(planner.familySize)}</span>
-						<strong class="summary-val text-brand">
-							<Package size={13} />
-							<span>{setSummary.totalGalyaUnits} уп.</span>
+						<span class="summary-kicker">{t('sets.menu', locale)}</span>
+						<strong class="summary-val">
+							{tn('count.dishes', selectedSet.totalDishesCount, locale)}
 						</strong>
 					</div>
 					<div class="summary-divider"></div>
 					<div class="set-summary-item">
-						<span class="summary-kicker">Орієнтовно</span>
+						<span class="summary-kicker">
+							{t('common.forFamily', locale, {
+								family: getFamilySizeLabel(planner.familySize, locale)
+							})}
+						</span>
+						<strong class="summary-val text-brand">
+							<Package size={13} />
+							<span>{t('unit.pack', locale, { n: setSummary.totalGalyaUnits })}</span>
+						</strong>
+					</div>
+					<div class="summary-divider"></div>
+					<div class="set-summary-item">
+						<span class="summary-kicker">{t('common.estimate', locale)}</span>
 						<strong class="summary-val text-brand">~{setSummary.totalEstimatedGalyaPrice} ₴</strong>
 					</div>
 				</div>
@@ -163,26 +168,26 @@
 			<!-- Action Buttons -->
 			<div class="detail-actions-row">
 				<button class="btn-primary flex-1" onclick={() => handleChooseSet(selectedSet)}>
-					<span>Обрати цей набір</span>
+					<span>{t('sets.choose', locale)}</span>
 					<ShoppingCart size={16} />
 				</button>
 
 				<button class="btn-secondary" onclick={() => handleCustomizeSet(selectedSet)}>
 					<Edit3 size={15} />
-					<span>Редагувати по днях</span>
+					<span>{t('sets.edit', locale)}</span>
 				</button>
 			</div>
 
 			<!-- 7 Days Week Breakdown -->
 			<div class="detail-schedule">
-				<h3 class="schedule-heading">Меню на 7 днів (Пн–Нд):</h3>
+				<h3 class="schedule-heading">{t('sets.schedule', locale)}</h3>
 
 				<div class="schedule-days-list">
 					{#each DAYS_LIST as day (day.key)}
 						{@const dayPlan = selectedSet.plan[day.key]}
 						<div class="schedule-day-card">
 							<div class="day-side-label">
-								<span class="day-side-text">{day.shortName}</span>
+								<span class="day-side-text">{t(`dayShort.${day.key}`, locale)}</span>
 							</div>
 
 							<div class="day-meals-stack">
@@ -200,7 +205,7 @@
 													{#if dish.isGalyaProduct}
 														<span class="galya-mini-badge">
 															<ChefHat size={11} />
-															<span>Галя Балувана</span>
+															<span>{t('brand.name', locale)}</span>
 														</span>
 													{/if}
 													{#if dish.sideCompanion}
@@ -212,8 +217,10 @@
 												<div class="meal-time-info">
 													<Clock size={11} />
 													<span>
-														{dish.prepTimeMinutes} хв &bull; {dish.calories} ккал &bull; {dish.servings}
-														порц./уп.
+														{dish.prepTimeMinutes}
+														{t('common.minutes', locale)} &bull; {dish.calories}
+														{t('common.kcal', locale)} &bull; {dish.servings}
+														{t('common.servingsPerPack', locale)}
 													</span>
 													<span class="pack-hint-chip">{planner.getDishPackHint(dish)}</span>
 												</div>
@@ -231,7 +238,9 @@
 			<div class="detail-bottom-cta">
 				<button class="btn-primary full-width" onclick={() => handleChooseSet(selectedSet)}>
 					<span>
-						Затвердити ({setSummary ? `${setSummary.totalGalyaUnits} уп.` : 'набір'}) і в кошик
+						{t('sets.approve', locale, {
+							packs: t('unit.pack', locale, { n: setSummary?.totalGalyaUnits ?? 0 })
+						})}
 					</span>
 					<ArrowRight size={16} />
 				</button>

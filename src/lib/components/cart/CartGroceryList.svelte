@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { planner } from '#lib/stores/planner.svelte';
 	import type { ShoppingCartGrouped } from '#lib/types';
-	import { GROCERY_CATEGORIES_UA } from '#lib/data/constants';
+	import { GROCERY_CATEGORIES } from '#lib/data/constants';
+	import { t } from '#lib/i18n/translations';
 	import ShoppingBag from '@lucide/svelte/icons/shopping-bag';
 	import Check from '@lucide/svelte/icons/check';
 	import Milk from '@lucide/svelte/icons/milk';
@@ -11,6 +12,8 @@
 	import Flame from '@lucide/svelte/icons/flame';
 
 	let { cart }: { cart: ShoppingCartGrouped } = $props();
+
+	const locale = $derived(planner.locale);
 </script>
 
 {#snippet categoryIcon(catKey: string, size = 15)}
@@ -36,29 +39,28 @@
 				<ShoppingBag size={20} color="#b45309" />
 			</span>
 			<div>
-				<h3 class="section-title">2. Докупити в супермаркеті</h3>
-				<span class="section-sub"> Супутні інгредієнти та бакалія для укомплектування страв </span>
+				<h3 class="section-title">{t('shop.groceryHeading', locale)}</h3>
+				<span class="section-sub">{t('cart.grocerySubtitle', locale)}</span>
 			</div>
 		</div>
-		<span class="supermarket-badge">Супермаркет</span>
+		<span class="supermarket-badge">{t('cart.supermarket', locale)}</span>
 	</div>
 
 	<div class="grocery-groups">
 		{#if cart.groceryItems.length === 0}
 			<div class="empty-grocery-note">
-				Обрані страви вже готові або не потребують додаткових покупок у супермаркеті.
+				{t('cart.groceryEmpty', locale)}
 			</div>
 		{:else}
-			{#each ['dairy', 'produce', 'bakery', 'grocery', 'sauces', 'other'] as catKey (catKey)}
+			{#each GROCERY_CATEGORIES as catKey (catKey)}
 				{@const catItems = cart.groceryItems.filter((i) => i.category === catKey)}
 				{#if catItems.length > 0}
-					{@const catInfo = GROCERY_CATEGORIES_UA[catKey] || { label: catKey, icon: 'other' }}
 					<div class="category-group">
 						<div class="category-header">
 							<span class="cat-icon">
 								{@render categoryIcon(catKey, 14)}
 							</span>
-							<span class="cat-name">{catInfo.label}</span>
+							<span class="cat-name">{t(`grocery.${catKey}`, locale)}</span>
 							<span class="cat-count">({catItems.length})</span>
 						</div>
 
@@ -71,7 +73,7 @@
 									<button
 										class="checkbox-btn"
 										onclick={() => planner.toggleChecked(itemKey)}
-										aria-label="Позначити купленим {item.name}"
+										aria-label={t('cart.markBought', locale, { name: item.name })}
 									>
 										<span class="check-box" class:active={isChecked}>
 											{#if isChecked}
@@ -88,7 +90,7 @@
 											</span>
 										</div>
 										<span class="grocery-dishes-sub">
-											Для: {item.dishesNames.join(', ')}
+											{t('cart.for', locale, { names: item.dishesNames.join(', ') })}
 										</span>
 									</div>
 								</div>

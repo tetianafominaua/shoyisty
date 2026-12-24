@@ -1,19 +1,17 @@
-import type { DayInfo, MealInfo, FamilySize } from '#lib/types';
+import type { AppLocale, DayInfo, MealInfo, FamilySize } from '#lib/types';
+import { tn } from '#lib/i18n/translations';
 
-export const FAMILY_SIZE_OPTIONS: Array<{
-	value: FamilySize;
-	shortLabel: string;
-	fullLabel: string;
-}> = [
-	{ value: 1, shortLabel: '1', fullLabel: '1 особа' },
-	{ value: 2, shortLabel: '2', fullLabel: '2 особи' },
-	{ value: 3, shortLabel: '3', fullLabel: '3 особи' },
-	{ value: 4, shortLabel: '4', fullLabel: '4 особи' },
-	{ value: 5, shortLabel: '5+', fullLabel: '5+ осіб' }
+export const FAMILY_SIZE_OPTIONS: Array<{ value: FamilySize; shortLabel: string }> = [
+	{ value: 1, shortLabel: '1' },
+	{ value: 2, shortLabel: '2' },
+	{ value: 3, shortLabel: '3' },
+	{ value: 4, shortLabel: '4' },
+	{ value: 5, shortLabel: '5+' }
 ];
 
-export function getFamilySizeLabel(size: FamilySize): string {
-	return FAMILY_SIZE_OPTIONS.find((opt) => opt.value === size)?.fullLabel ?? `${size} осіб`;
+export function getFamilySizeLabel(size: FamilySize, locale: AppLocale = 'uk'): string {
+	const n = FAMILY_SIZE_OPTIONS.find((opt) => opt.value === size)?.shortLabel ?? size;
+	return tn('count.people', size, locale, { n });
 }
 
 export const DAYS_LIST: DayInfo[] = [
@@ -57,11 +55,12 @@ export const MEALS_LIST: MealInfo[] = [
 	}
 ];
 
-export const GROCERY_CATEGORIES_UA: Record<string, { label: string; icon: string }> = {
-	dairy: { label: 'Молочні продукти', icon: 'milk' },
-	produce: { label: 'Овочі, фрукти та зелень', icon: 'carrot' },
-	bakery: { label: 'Хліб та випічка', icon: 'croissant' },
-	grocery: { label: 'Бакалія та олії', icon: 'package' },
-	sauces: { label: 'Соуси та приправи', icon: 'flame' },
-	other: { label: 'Інше', icon: 'shopping-bag' }
-};
+/** Порядок відділів у списку покупок; назви — у перекладах, `grocery.*`. */
+export const GROCERY_CATEGORIES = [
+	'dairy',
+	'produce',
+	'bakery',
+	'grocery',
+	'sauces',
+	'other'
+] as const;

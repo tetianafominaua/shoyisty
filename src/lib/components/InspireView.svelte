@@ -105,7 +105,7 @@
 				<button
 					class="clear-search-btn"
 					onclick={() => (searchQuery = '')}
-					aria-label="Очистити пошук"
+					aria-label={t('dish.clearSearch', locale)}
 				>
 					<X size={15} />
 				</button>
@@ -189,7 +189,7 @@
 						<button
 							class="fav-toggle-btn active"
 							onclick={() => planner.toggleFavorite(dish.id)}
-							aria-label="Прибрати з обраного"
+							aria-label={t('dish.removeFavorite', locale)}
 						>
 							<Heart size={15} fill="#ef4444" color="#ef4444" />
 						</button>
@@ -212,7 +212,7 @@
 				<p>
 					{selectedCategory === 'favorites'
 						? t('inspire.favoritesEmpty', locale)
-						: 'За вашим запитом нічого не знайдено.'}
+						: t('dish.notFound', locale)}
 				</p>
 			</div>
 		{:else}
@@ -221,13 +221,13 @@
 					{@const isFav = planner.isFavorite(dish.id)}
 					<div class="dish-card">
 						<div class="card-top-bar">
-							<span class="badge-tag">{dish.galyaProduct?.badge || 'Галя Балувана'}</span>
+							<span class="badge-tag">{dish.galyaProduct?.badge || t('brand.name', locale)}</span>
 							<button
 								type="button"
 								class="heart-btn"
 								class:is-fav={isFav}
 								onclick={() => planner.toggleFavorite(dish.id)}
-								aria-label={isFav ? 'Прибрати з обраного' : 'Додати в обране'}
+								aria-label={t(isFav ? 'dish.removeFavorite' : 'dish.addFavorite', locale)}
 							>
 								<Heart
 									size={18}
@@ -244,7 +244,7 @@
 
 						{#if dish.sideCompanion}
 							<div class="side-companion-box">
-								<span class="companion-tag">З супермаркету:</span>
+								<span class="companion-tag">{t('dish.fromSupermarket', locale)}</span>
 								<span class="companion-text">{dish.sideCompanion}</span>
 							</div>
 						{/if}
@@ -288,7 +288,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Закрити вікно"
+		aria-label={t('common.closeWindow', locale)}
 	>
 		<div
 			class="modal-sheet animate-slide-up"
@@ -303,7 +303,11 @@
 					<h3 class="sheet-title">{t('inspire.selectDayAndMeal', locale)}</h3>
 					<span class="sheet-subtitle">«{modalDish.name}»</span>
 				</div>
-				<button class="close-sheet-btn" onclick={() => (modalDish = null)} aria-label="Закрити">
+				<button
+					class="close-sheet-btn"
+					onclick={() => (modalDish = null)}
+					aria-label={t('common.close', locale)}
+				>
 					<X size={18} />
 				</button>
 			</div>
@@ -320,7 +324,7 @@
 								class:selected={targetDay === day.key}
 								onclick={() => (targetDay = day.key)}
 							>
-								{day.shortName}
+								{t(`dayShort.${day.key}`, locale)}
 							</button>
 						{/each}
 					</div>
@@ -337,7 +341,7 @@
 								class:selected={targetMeal === meal.key}
 								onclick={() => (targetMeal = meal.key)}
 							>
-								{meal.label}
+								{t(`meal.${meal.key}`, locale)}
 							</button>
 						{/each}
 					</div>

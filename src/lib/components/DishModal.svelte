@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { planner } from '#lib/stores/planner.svelte';
 	import { DISHES } from '#lib/data/dishes';
-	import { DAYS_LIST, MEALS_LIST, getFamilySizeLabel } from '#lib/data/constants';
+	import { getFamilySizeLabel } from '#lib/data/constants';
+	import { t } from '#lib/i18n/translations';
 	import type { Dish } from '#lib/types';
 	import X from '@lucide/svelte/icons/x';
 	import Search from '@lucide/svelte/icons/search';
@@ -24,12 +25,7 @@
 	let selectedFilter = $state<string>('all');
 
 	const activeModal = $derived(planner.activeModal);
-	const activeDayInfo = $derived(
-		activeModal ? DAYS_LIST.find((d) => d.key === activeModal.day) : null
-	);
-	const activeMealInfo = $derived(
-		activeModal ? MEALS_LIST.find((m) => m.key === activeModal.meal) : null
-	);
+	const locale = $derived(planner.locale);
 
 	// Filter dishes suitable for the active meal
 	const filteredDishes = $derived.by(() => {
@@ -92,7 +88,7 @@
 	{/if}
 {/snippet}
 
-{#if activeModal && activeDayInfo && activeMealInfo}
+{#if activeModal}
 	<div
 		class="modal-backdrop"
 		onclick={handleClose}
@@ -113,17 +109,23 @@
 				<div class="sheet-title-row">
 					<div>
 						<div class="sheet-breadcrumbs">
-							<span>{activeDayInfo.fullName}</span> &bull;
+							<span>{t(`day.${activeModal.day}`, locale)}</span> &bull;
 							<span class="meal-badge-inline">
-								{@render mealIcon(activeMealInfo.key, 13)}
-								<span>{activeMealInfo.label}</span>
+								{@render mealIcon(activeModal.meal, 13)}
+								<span>{t(`meal.${activeModal.meal}`, locale)}</span>
 							</span>
 						</div>
 						<h3 class="sheet-heading">
-							{typeof activeModal.replaceIndex === 'number' ? 'Замініть страву' : 'Оберіть страву'}
+							{typeof activeModal.replaceIndex === 'number'
+								? t('dish.replaceTitle', locale)
+								: t('dish.pickTitle', locale)}
 						</h3>
 					</div>
-					<button class="sheet-close-btn" onclick={handleClose} aria-label="Закрити">
+					<button
+						class="sheet-close-btn"
+						onclick={handleClose}
+						aria-label={t('common.close', locale)}
+					>
 						<X size={18} />
 					</button>
 				</div>
@@ -136,7 +138,7 @@
 					<input
 						type="text"
 						class="search-input"
-						placeholder="Шукати за назвою, напівфабрикатом..."
+						placeholder={t('dish.search', locale)}
 						bind:value={searchQuery}
 					/>
 					{#if searchQuery}
@@ -153,7 +155,7 @@
 						class:active={selectedFilter === 'all'}
 						onclick={() => (selectedFilter = 'all')}
 					>
-						Усі страви ({filteredDishes.length})
+						{t('dish.all', locale)} ({filteredDishes.length})
 					</button>
 					<button
 						class="chip-btn"
@@ -161,7 +163,7 @@
 						onclick={() => (selectedFilter = 'galya')}
 					>
 						<ChefHat size={13} />
-						<span>«Галя Балувана»</span>
+						<span>«{t('brand.name', locale)}»</span>
 					</button>
 					<button
 						class="chip-btn"
@@ -169,7 +171,7 @@
 						onclick={() => (selectedFilter = 'quick')}
 					>
 						<Zap size={13} />
-						<span>До 12 хв</span>
+						<span>{t('dish.quick', locale)}</span>
 					</button>
 					<button
 						class="chip-btn"
@@ -177,7 +179,7 @@
 						onclick={() => (selectedFilter = 'kids')}
 					>
 						<Baby size={13} />
-						<span>Дітям</span>
+						<span>{t('dish.kids', locale)}</span>
 					</button>
 					<button
 						class="chip-btn"
@@ -185,7 +187,7 @@
 						onclick={() => (selectedFilter = 'meat')}
 					>
 						<Beef size={13} />
-						<span>М’ясні</span>
+						<span>{t('dish.meat', locale)}</span>
 					</button>
 					<button
 						class="chip-btn"
@@ -193,7 +195,7 @@
 						onclick={() => (selectedFilter = 'cheese')}
 					>
 						<Milk size={13} />
-						<span>Сирні</span>
+						<span>{t('dish.cheese', locale)}</span>
 					</button>
 				</div>
 			</div>
@@ -205,7 +207,7 @@
 						<div class="empty-icon-wrap">
 							<Search size={32} />
 						</div>
-						<p>За вашим запитом страв не знайдено</p>
+						<p>{t('dish.notFound', locale)}</p>
 						<button
 							class="btn-outline btn-sm"
 							onclick={() => {
@@ -213,7 +215,7 @@
 								selectedFilter = 'all';
 							}}
 						>
-							Скинути фільтри
+							{t('dish.resetFilters', locale)}
 						</button>
 					</div>
 				{:else}
@@ -234,21 +236,21 @@
 										<div class="dish-meta-pills">
 											<span class="meta-pill">
 												<Clock size={11} />
-												<span>{dish.prepTimeMinutes} хв</span>
+												<span>{dish.prepTimeMinutes} {t('common.minutes', locale)}</span>
 											</span>
 											<span class="meta-pill">
 												<Flame size={11} />
-												<span>{dish.calories} ккал</span>
+												<span>{dish.calories} {t('common.kcal', locale)}</span>
 											</span>
 											<span class="meta-pill">
 												<Users size={11} />
-												<span>{dish.servings} порц./уп.</span>
+												<span>{dish.servings} {t('common.servingsPerPack', locale)}</span>
 											</span>
 											<span class="meta-pill meta-pill-brand">
 												<span>
-													Для {getFamilySizeLabel(planner.familySize)}: {planner.getDishPackHint(
-														dish
-													)}
+													{t('common.forFamily', locale, {
+														family: getFamilySizeLabel(planner.familySize, locale)
+													})}: {planner.getDishPackHint(dish)}
 												</span>
 											</span>
 										</div>
@@ -263,7 +265,7 @@
 										<div class="galya-card-top">
 											<span class="galya-brand-tag">
 												<ChefHat size={12} />
-												<span>Галя Балувана &bull; {dish.galyaProduct.badge}</span>
+												<span>{t('brand.name', locale)} &bull; {dish.galyaProduct.badge}</span>
 											</span>
 											<span class="galya-price">~{dish.galyaProduct.priceUah} ₴</span>
 										</div>
@@ -288,17 +290,17 @@
 									<div class="grocery-teaser">
 										<span class="teaser-label">
 											<ShoppingCart size={13} />
-											<span>Докупити в супермаркеті:</span>
+											<span>{t('dish.buyExtra', locale)}</span>
 										</span>
 										<span class="teaser-items">
 											+ {dish.sideCompanion}
-											<span class="teaser-hint">(детальний перелік у покупках)</span>
+											<span class="teaser-hint">{t('dish.buyExtraHint', locale)}</span>
 										</span>
 									</div>
 								{/if}
 
 								<button class="btn-primary dish-select-btn" onclick={() => handleSelect(dish)}>
-									<span>Обрати цю страву</span>
+									<span>{t('dish.choose', locale)}</span>
 									<Check size={16} />
 								</button>
 							</div>

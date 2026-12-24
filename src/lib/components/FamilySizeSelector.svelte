@@ -1,27 +1,26 @@
 <script lang="ts">
 	import { planner } from '#lib/stores/planner.svelte';
 	import { FAMILY_SIZE_OPTIONS, getFamilySizeLabel } from '#lib/data/constants';
+	import { t } from '#lib/i18n/translations';
 	import Users from '@lucide/svelte/icons/users';
 
-	let {
-		subtitle = 'Розрахуємо потрібну кількість упаковок та інгредієнтів'
-	}: { subtitle?: string } = $props();
+	let { subtitle }: { subtitle?: string } = $props();
+
+	const locale = $derived(planner.locale);
 </script>
 
-<div class="family-selector-card" role="group" aria-label="Кількість членів родини">
+<div class="family-selector-card" role="group" aria-label={t('family.title', locale)}>
 	<div class="selector-top-row">
 		<div class="selector-label-group">
 			<span class="selector-icon">
 				<Users size={16} />
 			</span>
 			<div>
-				<div class="selector-title">Кількість членів родини</div>
-				{#if subtitle}
-					<div class="selector-subtitle">{subtitle}</div>
-				{/if}
+				<div class="selector-title">{t('family.title', locale)}</div>
+				<div class="selector-subtitle">{subtitle ?? t('family.subtitle', locale)}</div>
 			</div>
 		</div>
-		<span class="selector-active-pill">{getFamilySizeLabel(planner.familySize)}</span>
+		<span class="selector-active-pill">{getFamilySizeLabel(planner.familySize, locale)}</span>
 	</div>
 
 	<div class="selector-buttons-grid">
@@ -32,7 +31,7 @@
 				class="size-pill-btn"
 				class:active={isActive}
 				aria-pressed={isActive}
-				aria-label={opt.fullLabel}
+				aria-label={getFamilySizeLabel(opt.value, locale)}
 				onclick={() => planner.setFamilySize(opt.value)}
 			>
 				{opt.shortLabel}

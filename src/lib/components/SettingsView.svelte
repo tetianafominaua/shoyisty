@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { planner } from '#lib/stores/planner.svelte';
-	import { FAMILY_SIZE_OPTIONS } from '#lib/data/constants';
+	import { FAMILY_SIZE_OPTIONS, getFamilySizeLabel } from '#lib/data/constants';
 	import { t } from '#lib/i18n/translations';
 	import Users from '@lucide/svelte/icons/users';
 	import Globe from '@lucide/svelte/icons/globe';
@@ -14,29 +14,26 @@
 
 	let showClearConfirm = $state(false);
 
+	// city — ключ перекладу; адреса лишається такою, як на вивісці й на карті.
 	const STORES_LIST = [
 		{
-			city: 'м. Одеса',
+			city: 'stores.odesa',
 			address: 'вул. Сегедська, 6',
-			hours: 'Щодня 09:00 – 20:00',
 			mapsUrl: 'https://maps.google.com/?q=Галя+Балувана+Одеса+Сегедська+6'
 		},
 		{
-			city: 'м. Одеса',
+			city: 'stores.odesa',
 			address: 'вул. Корольова, 53',
-			hours: 'Щодня 09:00 – 20:00',
 			mapsUrl: 'https://maps.google.com/?q=Галя+Балувана+Одеса+Корольова+53'
 		},
 		{
-			city: 'м. Одеса',
+			city: 'stores.odesa',
 			address: 'вул. Св. Ріхтера, 129а',
-			hours: 'Щодня 09:00 – 20:00',
 			mapsUrl: 'https://maps.google.com/?q=Галя+Балувана+Одеса+Святослава+Ріхтера+129а'
 		},
 		{
-			city: 'м. Південне',
+			city: 'stores.pivdenne',
 			address: 'вул. Шевченка, 18/6',
-			hours: 'Щодня 09:00 – 20:00',
 			mapsUrl: 'https://maps.google.com/?q=Галя+Балувана+Південне+Шевченка+18/6'
 		}
 	];
@@ -76,7 +73,7 @@
 						onclick={() => planner.setFamilySize(opt.value)}
 					>
 						<span class="pill-number">{opt.shortLabel}</span>
-						<span class="pill-text">{opt.fullLabel}</span>
+						<span class="pill-text">{getFamilySizeLabel(opt.value, locale)}</span>
 					</button>
 				{/each}
 			</div>
@@ -90,7 +87,7 @@
 				</div>
 				<div>
 					<h3 class="card-heading">{t('settings.langTitle', locale)}</h3>
-					<span class="card-subheading">Оберіть зручну мову для інтерфейсу</span>
+					<span class="card-subheading">{t('settings.langSubtitle', locale)}</span>
 				</div>
 			</div>
 
@@ -139,9 +136,9 @@
 				{#each STORES_LIST as store (store.address)}
 					<a href={store.mapsUrl} target="_blank" rel="noopener noreferrer" class="store-item-row">
 						<div class="store-text">
-							<div class="store-city-badge">{store.city}</div>
+							<div class="store-city-badge">{t(store.city, locale)}</div>
 							<strong class="store-address">{store.address}</strong>
-							<span class="store-hours">{store.hours}</span>
+							<span class="store-hours">{t('stores.hours', locale)}</span>
 						</div>
 						<span class="store-open-maps">
 							<ExternalLink size={14} />
@@ -173,7 +170,7 @@
 				</div>
 				<div>
 					<h3 class="card-heading">{t('settings.socialTitle', locale)}</h3>
-					<span class="card-subheading">Новини, новинки ліпки та смачні акції</span>
+					<span class="card-subheading">{t('settings.socialSubtitle', locale)}</span>
 				</div>
 			</div>
 
@@ -196,7 +193,7 @@
 				</div>
 				<div>
 					<h3 class="card-heading text-danger">{t('settings.clearWeekTitle', locale)}</h3>
-					<span class="card-subheading">Очистити всі страви та почати планування з нуля</span>
+					<span class="card-subheading">{t('settings.clearWeekSubtitle', locale)}</span>
 				</div>
 			</div>
 
@@ -224,7 +221,7 @@
 	<!-- App Footer Info -->
 	<div class="settings-footer-info">
 		<strong>{t('settings.versionTitle', locale)}</strong>
-		<span>Версія 1.1.0 • PWA • Ручна ліпка, Одеса & Південне</span>
+		<span>{t('settings.versionLine', locale, { version: '1.1.0' })}</span>
 	</div>
 </div>
 

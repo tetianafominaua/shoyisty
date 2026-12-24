@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { planner } from '#lib/stores/planner.svelte';
-	import { t } from '#lib/i18n/translations';
+	import { t, tn } from '#lib/i18n/translations';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Calendar from '@lucide/svelte/icons/calendar';
 	import ShoppingBag from '@lucide/svelte/icons/shopping-bag';
@@ -18,7 +18,7 @@
 	}
 </script>
 
-<nav class="bottom-nav-bar" aria-label="Головна навігація">
+<nav class="bottom-nav-bar" aria-label={t('nav.main', locale)}>
 	<div class="bottom-nav-inner">
 		<!-- Tab 1: Надихнутися -->
 		<button
@@ -65,7 +65,10 @@
 					strokeWidth={activeTab === 'shop' || activeTab === 'cart' ? 2.5 : 1.9}
 				/>
 				{#if dishesCount > 0}
-					<span class="badge-count animate-scale-in" aria-label="{dishesCount} страв">
+					<span
+						class="badge-count animate-scale-in"
+						aria-label={tn('count.dishes', dishesCount, locale)}
+					>
 						{dishesCount}
 					</span>
 				{/if}

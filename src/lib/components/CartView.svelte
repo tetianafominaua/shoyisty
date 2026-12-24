@@ -31,10 +31,10 @@
 				document.execCommand('copy');
 				document.body.removeChild(textArea);
 			}
-			planner.showToast('Список скопійовано! Вставте у Telegram або Viber');
+			planner.showToast(t('toast.listCopied', locale));
 		} catch (e) {
 			console.error('Copy failed', e);
-			planner.showToast('Помилка копіювання. Спробуйте вручну.');
+			planner.showToast(t('toast.copyFailed', locale));
 		}
 	}
 
@@ -43,7 +43,7 @@
 		if (navigator.share) {
 			try {
 				await navigator.share({
-					title: 'Список покупок «Галя Балувана»',
+					title: t('cart.shareTitle', locale),
 					text: text
 				});
 			} catch (_e) {
@@ -86,22 +86,28 @@
 			</div>
 		</div>
 	{:else}
-		<FamilySizeSelector subtitle="Змінюйте кількість осіб або підкоригуйте упаковки вручну" />
+		<FamilySizeSelector subtitle={t('cart.familySubtitle', locale)} />
 
 		<!-- Summary Top Bar -->
 		<div class="summary-top-card">
 			<div class="summary-stat">
-				<span class="stat-label">Страв у меню:</span>
-				<strong class="stat-val">{planner.totalDishesCount} шт</strong>
+				<span class="stat-label">{t('cart.dishesInMenu', locale)}:</span>
+				<strong class="stat-val">{t('unit.pcs', locale, { n: planner.totalDishesCount })}</strong>
 			</div>
 			<div class="summary-divider"></div>
 			<div class="summary-stat">
-				<span class="stat-label">Для {getFamilySizeLabel(cart.familySize)}:</span>
-				<strong class="stat-val text-brand">{cart.totalGalyaUnits} уп.</strong>
+				<span class="stat-label">
+					{t('common.forFamily', locale, {
+						family: getFamilySizeLabel(cart.familySize, locale)
+					})}:
+				</span>
+				<strong class="stat-val text-brand">
+					{t('unit.pack', locale, { n: cart.totalGalyaUnits })}
+				</strong>
 			</div>
 			<div class="summary-divider"></div>
 			<div class="summary-stat">
-				<span class="stat-label">Орієнтовно:</span>
+				<span class="stat-label">{t('common.estimate', locale)}:</span>
 				<strong class="stat-val text-brand">~{cart.totalEstimatedGalyaPrice} ₴</strong>
 			</div>
 		</div>
@@ -110,12 +116,12 @@
 		<div class="share-actions-row">
 			<button class="btn-primary flex-1" onclick={copyToClipboard}>
 				<Copy size={16} />
-				<span>Скопіювати в Telegram / Viber</span>
+				<span>{t('cart.copy', locale)}</span>
 			</button>
 
-			<button class="btn-secondary" onclick={shareList} title="Поділитися списком">
+			<button class="btn-secondary" onclick={shareList} title={t('shop.share', locale)}>
 				<Share2 size={16} />
-				<span>Поділитися</span>
+				<span>{t('cart.share', locale)}</span>
 			</button>
 		</div>
 
@@ -129,13 +135,13 @@
 			<button
 				class="clear-week-btn"
 				onclick={() => {
-					if (confirm('Очистити весь план на тиждень та кошик?')) {
+					if (confirm(t('cart.clearConfirm', locale))) {
 						planner.clearWeek();
 					}
 				}}
 			>
 				<Trash2 size={15} />
-				<span>Очистити весь тиждень</span>
+				<span>{t('cart.clear', locale)}</span>
 			</button>
 		</div>
 	{/if}

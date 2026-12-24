@@ -2,6 +2,7 @@
 	import { planner } from '#lib/stores/planner.svelte';
 	import type { ShoppingCartGrouped } from '#lib/types';
 	import { getFamilySizeLabel } from '#lib/data/constants';
+	import { t, tn } from '#lib/i18n/translations';
 	import ChefHat from '@lucide/svelte/icons/chef-hat';
 	import Check from '@lucide/svelte/icons/check';
 	import Info from '@lucide/svelte/icons/info';
@@ -12,6 +13,9 @@
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 
 	let { cart }: { cart: ShoppingCartGrouped } = $props();
+
+	const locale = $derived(planner.locale);
+	const packs = (n: number) => t('unit.pack', locale, { n });
 </script>
 
 <section class="cart-section galya-section">
@@ -21,10 +25,11 @@
 				<ChefHat size={20} color="var(--color-brand-primary)" />
 			</span>
 			<div>
-				<h3 class="section-title">1. Придбати в «Галя Балувана»</h3>
+				<h3 class="section-title">{t('shop.galyaHeading', locale)}</h3>
 				<span class="section-sub">
-					{cart.galyaItems.length} поз. &bull; {cart.totalGalyaUnits}
-					уп. (~{cart.totalEstimatedGalyaPrice} ₴)
+					{cart.galyaItems.length}
+					{t('common.items', locale)} &bull; {packs(cart.totalGalyaUnits)} (~{cart.totalEstimatedGalyaPrice}
+					₴)
 				</span>
 			</div>
 		</div>
@@ -33,13 +38,13 @@
 				type="button"
 				class="reset-overrides-btn"
 				onclick={() => planner.resetPackOverrides()}
-				title="Повернути рекомендовану кількість упаковок"
+				title={t('cart.resetPacksTitle', locale)}
 			>
 				<RotateCcw size={12} />
-				<span>Скинути</span>
+				<span>{t('cart.resetPacks', locale)}</span>
 			</button>
 		{:else}
-			<span class="shop-badge">Наш магазин</span>
+			<span class="shop-badge">{t('cart.ourStore', locale)}</span>
 		{/if}
 	</div>
 
@@ -52,7 +57,7 @@
 				<button
 					class="checkbox-btn"
 					onclick={() => planner.toggleChecked(itemKey)}
-					aria-label="Позначити купленим {item.product.name}"
+					aria-label={t('cart.markBought', locale, { name: item.product.name })}
 				>
 					<span class="check-box" class:active={isChecked}>
 						{#if isChecked}
@@ -71,16 +76,15 @@
 						<span class="item-badge">{item.product.badge}</span>
 						<span class="item-pack-info">
 							{item.product.weightText} &bull; {item.servingsPerPack}
-							порц./уп.
+							{t('common.servingsPerPack', locale)}
 						</span>
 					</div>
 
 					<div class="item-portion-calc">
 						<span>
-							{item.occurrences}
-							{item.occurrences === 1 ? 'прийом' : item.occurrences <= 4 ? 'прийоми' : 'прийомів'} &times;
-							{getFamilySizeLabel(cart.familySize)} =
-							<strong>{item.totalServingsNeeded} порц.</strong>
+							{tn('count.meals', item.occurrences, locale)} &times;
+							{getFamilySizeLabel(cart.familySize, locale)} =
+							<strong>{item.totalServingsNeeded} {t('common.servings', locale)}</strong>
 						</span>
 					</div>
 
@@ -88,7 +92,7 @@
 						<div
 							class="pack-stepper"
 							role="group"
-							aria-label="Кількість упаковок {item.product.name}"
+							aria-label={t('cart.packsOf', locale, { name: item.product.name })}
 						>
 							<button
 								type="button"
@@ -96,17 +100,17 @@
 								disabled={item.count <= 1}
 								onclick={() =>
 									planner.setPackCount(item.product.name, item.count - 1, item.recommendedCount)}
-								aria-label="Зменшити кількість упаковок"
+								aria-label={t('cart.lessPacks', locale)}
 							>
 								<Minus size={13} />
 							</button>
-							<span class="stepper-val">{item.count} уп.</span>
+							<span class="stepper-val">{packs(item.count)}</span>
 							<button
 								type="button"
 								class="stepper-btn"
 								onclick={() =>
 									planner.setPackCount(item.product.name, item.count + 1, item.recommendedCount)}
-								aria-label="Збільшити кількість упаковок"
+								aria-label={t('cart.morePacks', locale)}
 							>
 								<Plus size={13} />
 							</button>
@@ -122,18 +126,18 @@
 										item.recommendedCount,
 										item.recommendedCount
 									)}
-								title="Повернути рекомендовану кількість"
+								title={t('cart.resetPacksTitle', locale)}
 							>
-								<span>Рек.: {item.recommendedCount} уп.</span>
+								<span>{t('cart.recommendedPacks', locale, { n: item.recommendedCount })}</span>
 								<RotateCcw size={11} />
 							</button>
 						{:else}
-							<span class="rec-match-badge">Рекомендовано</span>
+							<span class="rec-match-badge">{t('cart.recommended', locale)}</span>
 						{/if}
 					</div>
 
 					<div class="item-dishes-note">
-						Для страв: {item.dishesNames.join(', ')}
+						{t('cart.forDishes', locale, { names: item.dishesNames.join(', ') })}
 					</div>
 
 					<div class="item-cook-hint">
@@ -149,7 +153,7 @@
 	<div class="stores-footer">
 		<button class="stores-map-btn" onclick={() => (planner.isLocationsOpen = true)}>
 			<MapPin size={16} />
-			<span class="btn-text">Наші 4 магазини на Google Картах</span>
+			<span class="btn-text">{t('cart.storesOnMap', locale)}</span>
 			<ArrowRight size={15} />
 		</button>
 	</div>

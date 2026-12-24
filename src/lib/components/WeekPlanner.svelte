@@ -104,13 +104,13 @@
 <div class="planner-screen-container animate-fade-in">
 	<!-- Top Month / Navigation Bar (as in reference) -->
 	<div class="month-selector-bar">
-		<button class="arrow-nav-btn" onclick={prevDay} aria-label="Попередній день">
+		<button class="arrow-nav-btn" onclick={prevDay} aria-label={t('week.prevDay', locale)}>
 			<ChevronLeft size={22} />
 		</button>
 		<div class="month-label-wrap">
 			<span class="month-year-title">{t('week.monthLabel', locale)}</span>
 		</div>
-		<button class="arrow-nav-btn" onclick={nextDay} aria-label="Наступний день">
+		<button class="arrow-nav-btn" onclick={nextDay} aria-label={t('week.nextDay', locale)}>
 			<ChevronRight size={22} />
 		</button>
 	</div>
@@ -127,7 +127,7 @@
 				aria-selected={isSelected}
 				role="tab"
 			>
-				<span class="scrubber-day-name">{d.shortName}</span>
+				<span class="scrubber-day-name">{t(`dayShort.${d.key}`, locale)}</span>
 				<span class="scrubber-date-circle" class:is-today={d.isToday}>
 					{d.dateNum}
 				</span>
@@ -139,6 +139,7 @@
 	<div class="meal-slots-column">
 		{#each MEALS_LIST as meal (meal.key)}
 			{@const dishIds = dayPlan ? (dayPlan[meal.key] ?? []) : []}
+			{@const mealLabel = t(`meal.${meal.key}`, locale)}
 
 			<div class="meal-slot-group">
 				{#if dishIds.length === 0}
@@ -147,13 +148,13 @@
 						type="button"
 						class="meal-slot-empty-row"
 						onclick={() => openDishPicker(meal.key)}
-						aria-label="Додати {meal.label}"
+						aria-label={t('week.addMeal', locale, { meal: mealLabel })}
 					>
 						<div class="slot-title-left">
 							<span class="slot-icon-box">
 								{@render mealIcon(meal.key, 18)}
 							</span>
-							<span class="slot-name">{meal.label}</span>
+							<span class="slot-name">{mealLabel}</span>
 						</div>
 
 						<span class="add-meal-icon-circle">
@@ -167,7 +168,7 @@
 							<span class="slot-icon-box">
 								{@render mealIcon(meal.key, 18)}
 							</span>
-							<span class="slot-name">{meal.label}</span>
+							<span class="slot-name">{mealLabel}</span>
 							<span class="slot-count-badge">{dishIds.length}</span>
 						</div>
 
@@ -175,8 +176,8 @@
 							type="button"
 							class="add-meal-icon-btn"
 							onclick={() => openDishPicker(meal.key)}
-							aria-label="Додати до {meal.label}"
-							title="Додати страву"
+							aria-label={t('week.addToMeal', locale, { meal: mealLabel })}
+							title={t('week.addDish', locale)}
 						>
 							<Plus size={18} strokeWidth={2.5} />
 						</button>
@@ -189,7 +190,9 @@
 								<!-- Dish Card (styled like reference) -->
 								<div class="dish-plan-card animate-scale-in">
 									<div class="dish-card-banner">
-										<span class="dish-badge">{dish.galyaProduct?.badge || 'Ручна ліпка'}</span>
+										<span class="dish-badge">
+											{dish.galyaProduct?.badge || t('brand.handmade', locale)}
+										</span>
 										<span class="dish-price-tag">~{dish.galyaProduct?.priceUah} ₴</span>
 									</div>
 
@@ -199,7 +202,7 @@
 											<button
 												class="dish-menu-trigger"
 												onclick={() => (dishActionMenu = { meal: meal.key, dish, index: idx })}
-												aria-label="Дії зі стравою"
+												aria-label={t('dish.actions', locale)}
 											>
 												<MoreHorizontal size={18} />
 											</button>
@@ -207,7 +210,7 @@
 
 										{#if dish.sideCompanion}
 											<div class="dish-side-info">
-												<span class="side-label">Гарнір / Докупити:</span>
+												<span class="side-label">{t('dish.side', locale)}</span>
 												<span class="side-value">{dish.sideCompanion}</span>
 											</div>
 										{/if}
@@ -282,7 +285,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Закрити вікно"
+		aria-label={t('common.closeWindow', locale)}
 	>
 		<div
 			class="modal-sheet animate-slide-up"
@@ -294,7 +297,11 @@
 		>
 			<div class="sheet-top-title">
 				<h4>«{dishActionMenu.dish.name}»</h4>
-				<button class="sheet-close" onclick={() => (dishActionMenu = null)} aria-label="Закрити">
+				<button
+					class="sheet-close"
+					onclick={() => (dishActionMenu = null)}
+					aria-label={t('common.close', locale)}
+				>
 					<X size={18} />
 				</button>
 			</div>
@@ -329,7 +336,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Закрити вікно"
+		aria-label={t('common.closeWindow', locale)}
 	>
 		<div
 			class="modal-sheet animate-slide-up"
@@ -344,19 +351,19 @@
 				<button
 					class="sheet-close"
 					onclick={() => (showDayPresetModal = false)}
-					aria-label="Закрити"
+					aria-label={t('common.close', locale)}
 				>
 					<X size={18} />
 				</button>
 			</div>
 
-			<p class="preset-help-text">Оберіть готове меню на 4 прийоми їжі для поточного дня:</p>
+			<p class="preset-help-text">{t('week.dayPresetHelp', locale)}</p>
 
 			<div class="presets-choice-list">
 				<button class="preset-item-card" onclick={() => applyDayPreset('classic')}>
 					<div class="preset-card-head">
-						<strong>Класичний домашній</strong>
-						<span class="tag-accent">Хіт</span>
+						<strong>{t('preset.classic', locale)}</strong>
+						<span class="tag-accent">{t('preset.classicTag', locale)}</span>
 					</div>
 					<span class="preset-menu-preview">
 						Сирники • Борщ український • Котлета по-київськи • Млинці з вишнею
@@ -365,8 +372,8 @@
 
 				<button class="preset-item-card" onclick={() => applyDayPreset('express')}>
 					<div class="preset-card-head">
-						<strong>Швидкий експрес (15 хв)</strong>
-						<span class="tag-accent">Швидко</span>
+						<strong>{t('preset.express', locale)}</strong>
+						<span class="tag-accent">{t('preset.expressTag', locale)}</span>
 					</div>
 					<span class="preset-menu-preview">
 						Хачапурі • Гороховий суп • Пельмені класичні • Чебурек кримський
@@ -375,8 +382,8 @@
 
 				<button class="preset-item-card" onclick={() => applyDayPreset('light')}>
 					<div class="preset-card-head">
-						<strong>Легкий та дитячий</strong>
-						<span class="tag-accent">Корисно</span>
+						<strong>{t('preset.light', locale)}</strong>
+						<span class="tag-accent">{t('preset.lightTag', locale)}</span>
 					</div>
 					<span class="preset-menu-preview">
 						Вареники з сиром • Суп з фрикадельками кролика • Вареники з картоплею • Млинці з куркою
@@ -397,7 +404,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Закрити вікно"
+		aria-label={t('common.closeWindow', locale)}
 	>
 		<div
 			class="modal-sheet animate-slide-up"
@@ -412,14 +419,14 @@
 				<button
 					class="sheet-close"
 					onclick={() => (showWeekPresetModal = false)}
-					aria-label="Закрити"
+					aria-label={t('common.close', locale)}
 				>
 					<X size={18} />
 				</button>
 			</div>
 
 			<p class="preset-help-text">
-				Завантажте повне меню на 7 днів (Пн–Нд). Усі 21 страву буде розкладено по днях:
+				{t('week.weekPresetHelp', locale)}
 			</p>
 
 			<div class="presets-choice-list">
