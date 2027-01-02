@@ -18,10 +18,11 @@
 | **Профіль розгортання** | `@sveltejs/adapter-static` (fallback: `404.html`)                               | `vite.config.ts`                           |
 | **Імпорти модулів**     | Субпатч-імпорти Node/SvelteKit: `#lib/*` (заборонено застаріле `$lib/*`)        | `package.json` (`imports`)                 |
 | **Сховище даних**       | Local-First; фасад `storage`, production-префікс `shoyisty_`                    | `src/lib/services/storage.ts`              |
+| **Портативність даних** | Сервіс експорту та валідації JSON-бекапів (чисті функції, без UI)               | `src/lib/services/backup.ts`               |
 | **Реактивне ядро**      | `PlannerStore` (Svelte 5 class: `$state`, `$derived`)                           | `src/lib/stores/planner.svelte.ts`         |
 | **Error Boundary**      | `<svelte:boundary>` + `ErrorFallback.svelte` + `hooks.client.ts`                | `src/routes/+layout.svelte`                |
 | **Безпека & CSP**       | Content-Security-Policy (sha256 hash mode) + Schema.org JsonLd sanitization     | `vite.config.ts`, `src/lib/security/`      |
-| **Контроль якості**     | 25 Vitest unit-тестів + Playwright E2E з @axe-core/playwright WCAG 2.2 AA       | `eslint.config.js`, `playwright.config.ts` |
+| **Контроль якості**     | 67 Vitest unit-тестів у 15 файлах + Playwright E2E з @axe-core WCAG 2.2 AA      | `eslint.config.js`, `playwright.config.ts` |
 | **Архітектурні ADR**    | [ADR 0001: Local-First Architecture](docs/adr/0001-local-first-architecture.md) | `docs/adr/`                                |
 
 ---
@@ -114,7 +115,7 @@
 | `npm run check`       | Сувора перевірка типів TypeScript та синтаксису Svelte             |
 | `npm run lint`        | Перевірка стилю Prettier та статичного аналізу ESLint              |
 | `npm run format`      | Автоматичне виправлення форматування коду                          |
-| `npm test`            | Запуск повного набору unit-тестів Vitest (25 тестів у 6 файлах)    |
+| `npm test`            | Запуск повного набору unit-тестів Vitest (67 тестів у 15 файлах)   |
 | `npm run test:e2e`    | Playwright E2E тести з валідацією доступності @axe-core/playwright |
 | `npm run build`       | Збірка релізного production-пакета у папку `build/`                |
 | `npm run check:build` | Валідація згенерованих артефактів збірки                           |
